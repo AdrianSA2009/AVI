@@ -14,6 +14,9 @@ export interface PlayConfig {
 
 interface Segment {
   bones: Map<string, THREE.Quaternion>; // target; tulang lain → pose istirahat
+  relativeToBindPose: boolean;
+  rotationSpace?: "world";
+  restoreToRest: boolean;
   dur: number; // detik (sudah dibagi speed)
   hold: number; // detik tahan setelah tercapai
 }
@@ -28,8 +31,8 @@ export class SequencePlayer {
   private idx = -1;
   private t = 0;
   private moving = true;
-  private from = new Map<string, THREE.Quaternion>();
-  private to = new Map<string, THREE.Quaternion>();
+  private from = new Map<THREE.Object3D, THREE.Quaternion>();
+  private to = new Map<THREE.Object3D, THREE.Quaternion>();
   private touched = new Set<string>(); // tulang yang pernah digerakkan
   private warnedBones = new Set<string>();
   private warnedRest = false;
@@ -51,9 +54,9 @@ export class SequencePlayer {
   }
 
   /** Rotasi istirahat sebuah tulang: dari pose `_REST` jika ada, jika tidak bind pose model. */
-  private rest(name: string): THREE.Quaternion {
+  private rest(name: string, bone?: THREE.Object3D): THREE.Quaternion {
     const r = this.lib[this.restKey]?.bones[name];
-    return r ? toQuat(r) : this.rig.bindQuat(name) ?? new THREE.Quaternion();
+    return r ? toQuat(r) : this.rig.bindQuat(name, bone) ?? new THREE.Quaternion();
   }
 
   /** Cari key pose untuk satu token; kembalikan [] + peringatan jika tak ada. */
@@ -87,7 +90,14 @@ export class SequencePlayer {
         const entry = this.lib[key];
         const bones = new Map<string, THREE.Quaternion>();
         for (const [name, q] of Object.entries(entry.bones)) bones.set(name, toQuat(q));
-        segs.push({ bones, dur: (entry.duration ?? DEFAULT_POSE_DURATION) / speed, hold });
+        segs.push({
+          bones,
+          relativeToBindPose: entry.relativeToBindPose ?? false,
+          rotationSpace: entry.rotationSpace,
+          restoreToRest: false,
+          dur: (entry.duration ?? DEFAULT_POSE_DURATION) / speed,
+          hold,
+        });
       }
     }
 
@@ -98,10 +108,13 @@ export class SequencePlayer {
       this.onWarn(`Pose istirahat "${this.restKey}" belum ada; memakai pose bawaan model (biasanya T-pose).`);
     }
     if (cfg.returnToRest) {
-      const rest = new Map<string, THREE.Quaternion>();
-      for (const name of this.touched) rest.set(name, this.rest(name));
-      for (const seg of segs) for (const name of seg.bones.keys()) rest.set(name, this.rest(name));
-      segs.push({ bones: rest, dur: REST_DURATION / speed, hold: 0 });
+      segs.push({
+        bones: new Map(),
+        relativeToBindPose: false,
+        restoreToRest: true,
+        dur: REST_DURATION / speed,
+        hold: 0,
+      });
     }
 
     this.segs = segs;
@@ -116,7 +129,9 @@ export class SequencePlayer {
   stop(toRest = false) {
     this.finish(false);
     if (!toRest) return;
-    for (const name of this.touched) this.rig.get(name)?.quaternion.copy(this.rest(name));
+    for (const name of this.touched) {
+      for (const bone of this.rig.getAll(name)) bone.quaternion.copy(this.rest(name, bone));
+    }
   }
 
   /** Dipanggil tiap frame (dt dalam detik). */
@@ -128,8 +143,8 @@ export class SequencePlayer {
     if (this.moving) {
       const k = seg.dur > 0 ? Math.min(this.t / seg.dur, 1) : 1;
       const e = k * k * (3 - 2 * k); // smoothstep
-      for (const [name, target] of this.to) {
-        this.rig.get(name)?.quaternion.copy(this.from.get(name)!).slerp(target, e);
+      for (const [bone, target] of this.to) {
+        bone.quaternion.copy(this.from.get(bone)!).slerp(target, e);
       }
       if (k >= 1) {
         this.moving = false;
@@ -152,16 +167,29 @@ export class SequencePlayer {
     this.to.clear();
 
     for (const name of names) {
-      const bone = this.rig.get(name);
-      if (!bone) {
+      const bones = this.rig.getAll(name);
+      if (bones.length === 0) {
         if (!this.warnedBones.has(name)) {
           this.warnedBones.add(name);
           this.onWarn(`Tulang "${name}" tidak ditemukan di model; cek boneNameMap.`);
         }
         continue;
       }
-      this.from.set(name, bone.quaternion.clone());
-      this.to.set(name, seg.bones.get(name) ?? this.rest(name));
+      for (const bone of bones) {
+        this.from.set(bone, bone.quaternion.clone());
+        const pose = seg.bones.get(name);
+        const target = seg.restoreToRest ? this.rest(name, bone) : pose?.clone() ?? this.rest(name, bone);
+        if (pose && seg.relativeToBindPose) {
+          if (seg.rotationSpace === "world") {
+            const bindWorld = this.rig.bindWorldQuat(name, bone);
+            if (bindWorld) {
+              target.copy(bindWorld.clone().invert().multiply(pose).multiply(bindWorld));
+            }
+          }
+          target.premultiply(this.rig.bindQuat(name, bone) ?? new THREE.Quaternion());
+        }
+        this.to.set(bone, target);
+      }
       this.touched.add(name);
     }
   }

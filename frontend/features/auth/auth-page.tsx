@@ -16,7 +16,7 @@ export function AuthPage({ mode }: AuthPageProps) {
     if (!isLogin) {
       const formData = new FormData(event.currentTarget);
       if (formData.get("password") !== formData.get("confirmPassword")) {
-        setFormMessage("Kata sandi belum cocok.");
+        setFormMessage("Kata sandi tidak sama.");
         return;
       }
     }

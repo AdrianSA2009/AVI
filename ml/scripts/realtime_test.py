@@ -57,17 +57,23 @@ def find_best_pt(run: int) -> Path:
     return found
 
 
+def resolve_onnx(model: Path | None) -> Path:
+    """Path .onnx untuk --onnx: .onnx dipakai langsung, .pt dipetakan ke
+    exports/<fold>_<nama>.onnx (penamaan export_onnx.py), default fold_1."""
+    if model is None:
+        return Path("exports/fold_1_best.onnx")
+    model = Path(model)
+    if model.suffix.lower() == ".onnx":
+        return model
+    return Path("exports") / f"{model.parent.parent.name}_{model.stem}.onnx"
+
+
 def make_predictor(args: argparse.Namespace):
-    """Fungsi predict(frame BGR) -> l
-    
-    
-    
-    ist[dict(x1,y1,x2,y2,cls,conf)]."""
+    """Fungsi predict(frame BGR) -> list[dict(x1,y1,x2,y2,cls,conf)]."""
     if args.onnx:
         import ast
         import onnxruntime as ort
-        onnx_path = Path(args.model).with_suffix(".onnx") \
-            if args.model else Path("exports/fold_1_best.onnx")
+        onnx_path = resolve_onnx(args.model)
         if not onnx_path.is_file():
             raise SystemExit(f"ONNX tidak ada: {onnx_path} "
                              "(jalankan scripts/export_onnx.py dulu)")

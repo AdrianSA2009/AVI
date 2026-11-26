@@ -22,8 +22,8 @@ import type { PlayOptions, PoseEntry, PoseLibrary, SignAvatarProps } from "./typ
 
 // Kamera fokus tubuh bagian atas (model dinormalisasi 1.7 m, kaki di y=0).
 // Lebar pandang ≈ 1.1 m di jarak 2 m: kepala, dada, dan area isyarat di depan badan terlihat.
-const CAMERA_POSITION: [number, number, number] = [0, 1.3, 2.0];
-const CAMERA_TARGET: [number, number, number] = [0, 1.2, 0];
+const CAMERA_POSITION: [number, number, number] = [0, 0, 1.0];
+const CAMERA_TARGET: [number, number, number] = [0, 0, 0];
 
 /** string → dieja per huruf; array → dipakai apa adanya */
 const toTokens = (gloss?: string | string[]): string[] =>
@@ -68,6 +68,7 @@ export default function SignAvatar({
   background = "#2b323c",
   className,
   apiRef,
+  cameraPosition = CAMERA_POSITION,
 }: SignAvatarProps) {
   const [fetched, setFetched] = useState<PoseLibrary>({});
   const [saved, setSaved] = useState<PoseLibrary>({}); // pose yang disimpan dari panel debug
@@ -117,7 +118,7 @@ export default function SignAvatar({
     };
   }, [posesProp, posesUrl, warn]);
 
-  const library = useMemo<PoseLibrary>(() => ({ ...fetched, ...saved }), [fetched, saved]);
+  const library = useMemo<PoseLibrary>(() => ({ ...fetched, ...posesProp, ...saved }), [fetched, posesProp, saved]);
 
   const onReady = useCallback((r: Rig | null, p: SequencePlayer | null) => {
     playerRef.current = p;
@@ -194,7 +195,7 @@ export default function SignAvatar({
       style={{ position: "relative", width: "100%", height, minHeight: 240, background, overflow: "hidden" }}
     >
       <ModelErrorBoundary url={modelUrl} key={modelUrl}>
-        <Canvas fallback={<div role="alert" className="avatar-load-error">WebGL tidak tersedia. Gunakan browser dengan akselerasi grafis aktif.</div>} camera={{ position: CAMERA_POSITION, fov: 30, near: 0.1, far: 20 }} dpr={[1, 2]}>
+        <Canvas fallback={<div role="alert" className="avatar-load-error">WebGL tidak tersedia. Gunakan browser dengan akselerasi grafis aktif.</div>} camera={{ position: cameraPosition, fov: 30, near: 0.1, far: 20 }} dpr={[1, 2]}>
           {/* tanpa Environment (HDR dari CDN) agar jalan offline */}
           <hemisphereLight args={["#ffffff", "#3a4452", 0.9]} />
           <directionalLight position={[1.5, 2.5, 2.5]} intensity={2.2} />

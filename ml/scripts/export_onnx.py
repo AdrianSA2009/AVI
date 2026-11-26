@@ -40,13 +40,13 @@ def find_best_pt(run: int) -> Path:
     return found
 
 
-def sample_tensor() -> tuple[np.ndarray, Path]:
-    """Satu gambar nyata dari dataset, NCHW float32 0..1 (640x640)."""
+def sample_tensor(imgsz: int = IMGSZ) -> tuple[np.ndarray, Path]:
+    """Satu gambar nyata dari dataset, NCHW float32 0..1 (imgsz x imgsz)."""
     root = Path("data/processed/detect/images")
     img = next(p for p in sorted(root.iterdir())
                if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
     with Image.open(img) as im:
-        arr = np.asarray(im.convert("RGB").resize((IMGSZ, IMGSZ)),
+        arr = np.asarray(im.convert("RGB").resize((imgsz, imgsz)),
                          dtype=np.float32) / 255.0
     return arr.transpose(2, 0, 1)[None], img
 

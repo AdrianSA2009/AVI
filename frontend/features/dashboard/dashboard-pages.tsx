@@ -1,86 +1,12 @@
 import Link from "next/link";
-import { AudioLines, Camera, Hand, Mic, Play, Upload, Volume2 } from "lucide-react";
+import { Camera, Hand, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { SignCamera } from "@/features/dashboard/sign-camera";
-import { AvatarTextPlayer } from "@/features/dashboard/avatar-text-player";
-
-function DashboardHeading({ eyebrow, title, description }: {
-  eyebrow: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <header className="dashboard-page-heading">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
-        <p className="page-description">{description}</p>
-      </div>
-    </header>
-  );
-}
-
-function PanelHeading({ label, title, status }: {
-  label: string;
-  title: string;
-  status?: string;
-}) {
-  return (
-    <div className="panel-heading">
-      <div>
-        <p className="eyebrow">{label}</p>
-        <h2>{title}</h2>
-      </div>
-      {status && <span className="panel-status">{status}</span>}
-    </div>
-  );
-}
+import { ConversationScreen } from "@/features/dashboard/conversation-screen";
 
 export function SignLanguageDashboard() {
   return (
     <AppShell role="sign" active="/dashboard/sign-language">
-      <div className="dashboard-page">
-        <DashboardHeading
-          eyebrow="DASHBOARD PENGGUNA ISYARAT"
-          title="Ruang translasi"
-          description="Terjemahkan gestur SIBI dan ikuti percakapan dari satu ruang."
-        />
-
-        <div className="sign-workspace">
-          <div className="sign-main-column">
-            <section className="sign-camera-section" aria-labelledby="sign-camera-title">
-              <div className="camera-stage">
-                <SignCamera />
-              </div>
-            </section>
-              <section className="translation-result" aria-labelledby="sign-output-title">
-                <p className="eyebrow">HASIL TERJEMAHAN</p>
-                <p className="result-context">Teks Bahasa Indonesia akan muncul setelah gestur diproses.</p>
-                <h2 id="sign-output-title">Belum ada hasil</h2>
-                <div className="result-actions"><button type="button" disabled>Salin teks</button><button type="button" disabled>Hapus</button></div>
-              </section>
-            </div>
-
-          <aside className="conversation-rail">
-            <section className="partner-section" id="avatar" aria-labelledby="partner-title">
-              <PanelHeading label="DARI LAWAN BICARA" title="Lawan bicara" />
-              <div id="partner-title" aria-label="Avatar penerjemah alfabet">
-                <AvatarTextPlayer />
-              </div>
-            </section>
-            <section className="conversation-history" aria-labelledby="sign-history-title">
-              <PanelHeading label="PERCAKAPAN" title="Riwayat percakapan" />
-              <p id="sign-history-title">Belum ada percakapan.</p>
-            </section>
-          </aside>
-        </div>
-
-        <section className="sample-strip" id="sample" aria-labelledby="sample-title">
-          <div><p className="eyebrow">KONTRIBUSI DATA</p><h2 id="sample-title">Bantu menyempurnakan gestur SIBI</h2></div>
-          <button className="secondary-button" type="button" disabled>Lampirkan foto atau rekaman</button>
-          <Link className="inline-link" href="/dashboard/sign-language/sample">Buka halaman kirim sampel</Link>
-        </section>
-      </div>
+      <ConversationScreen role="sign" />
     </AppShell>
   );
 }
@@ -88,45 +14,7 @@ export function SignLanguageDashboard() {
 export function GeneralDashboard() {
   return (
     <AppShell role="general" active="/dashboard/general">
-      <div className="dashboard-page general-page">
-        <div className="general-page-toolbar">
-          <h1>Bicara atau ketik</h1>
-          <div className="mode-switch" role="tablist" aria-label="Mode input">
-            <button className="is-active" type="button" role="tab" aria-selected="true" disabled>Suara</button>
-            <button type="button" role="tab" aria-selected="false" disabled>Teks</button>
-          </div>
-        </div>
-        <div className="general-screen-grid">
-          <div className="general-conversation-input">
-            <section className="voice-capture" aria-label="Input suara">
-              <div className="voice-capture-topline"><span><i className="status-dot is-pending" /> Mikrofon belum tersedia</span></div>
-              <div className="voice-capture-center"><AudioLines aria-hidden="true" /><button type="button" disabled aria-label="Mikrofon belum tersedia"><Mic aria-hidden="true" /></button><AudioLines aria-hidden="true" /></div>
-              <button className="voice-stop-button" type="button" disabled>Matikan mikrofon</button>
-            </section>
-            <section className="transcription-section" aria-labelledby="transcription-title">
-              <div className="transcription-label"><label htmlFor="transcription-text" id="transcription-title">Hasil transkripsi, bisa diedit</label></div>
-              <textarea className="text-field transcription-field" id="transcription-text" value="Selamat siang, ada yang bisa dibantu?" readOnly />
-              <div className="transcription-actions"><button className="primary-button" type="button" disabled>Tampilkan dalam isyarat</button><button className="text-button" type="button" disabled>Hapus</button></div>
-            </section>
-            <section className="received-message" aria-labelledby="received-message-title">
-              <div><span>Dari pengguna isyarat</span></div>
-              <h2 id="received-message-title">Saya makan</h2>
-              <div><button className="outline-icon-button" type="button" disabled><Volume2 aria-hidden="true" /> Putar suara</button><span>Suara otomatis: tidak tersedia</span></div>
-            </section>
-          </div>
-          <aside className="general-response" aria-label="Respons isyarat dan percakapan">
-            <section className="sign-visualization" aria-labelledby="visualization-title">
-              <h2 id="visualization-title">Avatar isyarat SIBI</h2>
-              <AvatarTextPlayer />
-            </section>
-            <section className="general-history" aria-labelledby="general-history-title">
-              <h2 id="general-history-title">Riwayat percakapan</h2>
-              <div className="history-message from-sign"><span>Dari isyarat</span><p>Halo, nama saya Adrian.</p></div>
-              <div className="history-message from-voice"><span>Dari suara</span><p>Senang bertemu dengan Anda.</p></div>
-            </section>
-          </aside>
-        </div>
-      </div>
+      <ConversationScreen role="general" />
     </AppShell>
   );
 }

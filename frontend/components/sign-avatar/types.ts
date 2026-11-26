@@ -8,6 +8,10 @@ export interface PoseEntry {
   bones: Record<string, Quat>;
   /** waktu transisi menuju pose ini (detik) */
   duration?: number;
+  /** Perlakukan quaternion sebagai rotasi tambahan di atas bind pose model. */
+  relativeToBindPose?: boolean;
+  /** Sumbu quaternion pose berada di ruang dunia, bukan ruang lokal tulang. */
+  rotationSpace?: "world";
 }
 
 /** Key = huruf / gloss ("A", "SAYA"). Key khusus "_REST" = pose istirahat (opsional). */
@@ -48,6 +52,7 @@ export interface SignAvatarProps {
 
   modelUrl?: string; // default "/models/avatar.glb"
   height?: number;
+  cameraPosition?: [number, number, number];
   startBone?: string;
   bodyPoseRef?: import("react").MutableRefObject<import("./pose-retarget").BodyPose | null>;
   /** Data pose langsung (prioritas di atas posesUrl). Gunakan referensi stabil / useMemo. */
