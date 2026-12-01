@@ -13,6 +13,7 @@ import {
 } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
+import { LoadingState } from "@/components/loading-states";
 import { AvatarModel } from "./AvatarModel";
 import { DebugPanel } from "./DebugPanel";
 import { parsePoseLibrary } from "./poses";
@@ -76,6 +77,7 @@ export default function SignAvatar({
   const posesReady = !!posesProp || fetchedReady;
   const [warnings, setWarnings] = useState<string[]>([]);
   const [rig, setRig] = useState<Rig | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState("");
   const playerRef = useRef<SequencePlayer | null>(null);
   const previousPaused = useRef(paused);
 
@@ -123,7 +125,8 @@ export default function SignAvatar({
   const onReady = useCallback((r: Rig | null, p: SequencePlayer | null) => {
     playerRef.current = p;
     setRig(r);
-  }, []);
+    if (r) setLoadedUrl(modelUrl);
+  }, [modelUrl]);
 
   // sinkronkan library ke player (dideklarasikan sebelum efek autoPlay)
   useEffect(() => {
@@ -208,6 +211,12 @@ export default function SignAvatar({
 
           <OrbitControls target={CAMERA_TARGET} enablePan={false} enableDamping minDistance={0.8} maxDistance={3} />
         </Canvas>
+        {/* Di dalam boundary agar pesan error menggantikannya; sembunyi juga bila model melapor masalah. */}
+        {loadedUrl !== modelUrl && warnings.length === 0 && (
+          <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background }}>
+            <LoadingState label="Memuat avatar…" tone="dark" />
+          </div>
+        )}
       </ModelErrorBoundary>
 
       {warnings.length > 0 && (
