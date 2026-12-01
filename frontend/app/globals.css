@@ -89,7 +89,8 @@ h1, h2, h3, h4 { font-family: var(--font-jakarta), var(--font-inter), sans-serif
 .auth-form .auth-submit:disabled { cursor: not-allowed; border-color: var(--auth-button); background: var(--auth-button); color: #fff; opacity: 1; }
 .auth-switch { margin: 19px 0 0; color: #77766f; font-size: 12px; }
 .auth-switch a { color: #147d74; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
-.auth-unavailable { margin: 11px 0 0; color: #8b8981; font-size: 9px; line-height: 1.45; }
+.auth-checking { display: grid; min-height: 100vh; align-content: center; justify-items: center; gap: 12px; padding: 16px; text-align: center; }
+.logout-button { display: inline-flex; min-height: 48px; align-items: center; gap: 6px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
 .primary-button, .secondary-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 16px; border: 1px solid; border-radius: 2px; color: #fff; font-size: 12px; font-weight: 600; transition: background-color 150ms ease, border-color 150ms ease; }
 .primary-button { border-color: var(--auth-button); background: var(--auth-button); }
 .primary-button:hover:not(:disabled) { border-color: var(--auth-button-hover); background: var(--auth-button-hover); }
@@ -705,12 +706,13 @@ h1, h2, h3, h4 { font-family: var(--font-jakarta), var(--font-inter), sans-serif
 
 @media (max-width: 760px) {
   .is-admin-layout { display: block; }
-  .is-admin-layout .dashboard-sidebar { position: static; width: auto; padding: 12px 16px 0; }
+  .is-admin-layout .dashboard-sidebar { position: relative; width: auto; padding: 12px 16px 0; }
   .admin-sidebar-brand { padding: 2px 0 12px; }
   .admin-nav { display: flex; gap: 3px; overflow-x: auto; margin-inline: -16px; padding: 0 12px; border-top: 1px solid #376157; }
   .admin-nav-link { min-height: 43px; flex: 0 0 auto; padding-inline: 10px; font-size: 13px; }
   .admin-nav-link::before { width: 15px; }
-  .admin-sidebar-account { display: none; }
+  .admin-sidebar-account { position: absolute; top: 0; right: 8px; margin: 0; }
+  .admin-sidebar-account > div { display: none; }
   .is-admin-layout .dashboard-main { width: 100%; margin-left: 0; }
   .is-admin-layout .dashboard-content { padding: 22px 17px 34px; }
   .summary-chart-grid { grid-template-columns: 1fr; gap: 28px; }
@@ -941,3 +943,7 @@ h1, h2, h3, h4 { font-family: var(--font-jakarta), var(--font-inter), sans-serif
 .dashboard-layout .primary-button:not(:disabled) { border-color: var(--primary); background: var(--primary); }
 .dashboard-layout .primary-button:hover:not(:disabled) { border-color: var(--primary-hover); background: var(--primary-hover); }
 .dashboard-layout .text-field::placeholder { color: var(--placeholder); }
+
+@media (max-width: 500px) {
+  .dashboard-user .dashboard-avatar { display: none; }
+}

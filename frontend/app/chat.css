@@ -100,7 +100,7 @@
 
 /* Minimum 12px text on screens that still used smaller sizes. */
 .auth-layout .auth-tagline, .auth-layout .conversation-turn > span, .auth-layout .conversation-turn p,
-.auth-layout .field-label, .auth-layout .password-hint, .auth-layout .auth-unavailable,
+.auth-layout .field-label, .auth-layout .password-hint,
 .auth-layout .auth-role-copy strong, .auth-layout .auth-role-copy small,
 body .direction-bar-item > small, body .dashboard-layout .dashboard-avatar, body .dashboard-layout .dashboard-user-name,
 body .dashboard-layout .submission-status, body .dashboard-layout .rejection-note > span { font-size: 12px; }

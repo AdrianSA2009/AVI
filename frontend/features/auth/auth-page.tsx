@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { homeByRole, login, register } from "@/services/auth";
 
 type AuthPageProps = {
   mode: "login" | "register";
@@ -9,22 +11,32 @@ type AuthPageProps = {
 
 export function AuthPage({ mode }: AuthPageProps) {
   const isLogin = mode === "login";
+  const router = useRouter();
   const [formMessage, setFormMessage] = useState("");
+  const [isSending, setIsSending] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isLogin) {
-      const formData = new FormData(event.currentTarget);
-      if (formData.get("password") !== formData.get("confirmPassword")) {
-        setFormMessage("Kata sandi tidak sama.");
-        return;
-      }
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const field = (name: string) => String(formData.get(name) ?? "");
+    if (!isLogin && field("password") !== field("confirmPassword")) {
+      setFormMessage("Kata sandi tidak sama.");
+      return;
     }
-    setFormMessage(
-      isLogin
-        ? "Login belum tersedia karena layanan autentikasi belum terhubung. Data Anda tidak dikirim."
-        : "Pendaftaran belum tersedia karena layanan akun belum terhubung. Data Anda tidak dikirim.",
-    );
+    setFormMessage("");
+    setIsSending(true);
+    try {
+      const credentials = { email: field("email"), password: field("password") };
+      const user = isLogin
+        ? await login(credentials)
+        : await register({ ...credentials, name: field("name"), role: field("role") });
+      form.reset(); // Next.js keeps hidden pages alive, so do not leave the password behind.
+      router.push(homeByRole[user.role]);
+    } catch (error) {
+      setFormMessage(error instanceof Error ? error.message : "Permintaan gagal. Coba lagi.");
+    }
+    setIsSending(false);
   }
 
   return (
@@ -109,8 +121,8 @@ export function AuthPage({ mode }: AuthPageProps) {
               </>
             )}
 
-            <button className="primary-button auth-submit" type="submit" aria-describedby="auth-unavailable">
-              {isLogin ? "Masuk" : "Buat akun"}
+            <button className="primary-button auth-submit" type="submit" disabled={isSending}>
+              {isSending ? "Memproses…" : isLogin ? "Masuk" : "Buat akun"}
             </button>
           </form>
 
@@ -118,7 +130,6 @@ export function AuthPage({ mode }: AuthPageProps) {
             {isLogin ? "Belum punya akun?" : "Sudah punya akun?"}{" "}
             <Link href={isLogin ? "/register" : "/login"}>{isLogin ? "Daftar" : "Masuk"}</Link>
           </p>
-          <p className="auth-unavailable" id="auth-unavailable">Autentikasi belum terhubung. Form belum mengirim data.</p>
           {formMessage && <p className="auth-feedback" role="status" aria-live="polite">{formMessage}</p>}
         </div>
       </section>
