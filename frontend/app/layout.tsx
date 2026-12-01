@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./chat.css";
+import "./states.css";
 
 const inter = Inter({
   variable: "--font-inter",

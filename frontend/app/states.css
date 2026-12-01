@@ -1,0 +1,43 @@
+/* Loading, error and not-found states. Colours are literal because these also render outside .dashboard-layout. */
+
+.skeleton { display: block; height: 20px; border-radius: 10px; background: linear-gradient(90deg, #ECE6DA 25%, #F7F3EC 50%, #ECE6DA 75%); background-size: 200% 100%; animation: skeleton-shimmer 1.4s linear infinite; }
+.spinner { width: 56px; height: 56px; border: 6px solid #CCFBF1; border-top-color: #0F5C57; border-radius: 50%; animation: spinner-turn 0.9s linear infinite; }
+
+.loading-state { display: grid; width: 100%; justify-items: center; align-content: center; gap: 14px; padding: 24px; color: #57534E; font-size: 13px; }
+.loading-state-lines { display: grid; width: min(100%, 280px); gap: 12px; }
+.loading-state-lines .skeleton:nth-child(2) { width: 78%; }
+.loading-state-lines .skeleton:nth-child(3) { width: 90%; }
+.loading-state.is-dark { color: #E8ECF1; }
+.loading-state.is-dark .spinner { border-color: rgba(204, 251, 241, 0.25); border-top-color: #5EEAD4; }
+.loading-state.is-dark .skeleton { background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.1) 25%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.1) 75%); }
+
+.page-skeleton { display: grid; width: min(100%, 1240px); gap: 20px; margin: 0 auto; padding: 32px 16px; }
+.skeleton-title { width: min(60%, 320px); height: 28px; }
+.page-skeleton-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; }
+.skeleton-card { display: grid; align-content: start; gap: 12px; padding: 16px; border: 1px solid #E2D9CC; border-radius: 16px; background: #FFFFFF; }
+.skeleton-block { height: 220px; border-radius: 12px; }
+.skeleton-block.is-tall { height: 360px; }
+.skeleton-line { height: 14px; }
+.skeleton-line.is-short { width: 60%; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.state-page { display: grid; min-height: 100vh; place-items: center; padding: 16px; background: #FAF7F2; }
+.state-card { display: grid; width: min(100%, 440px); justify-items: center; gap: 14px; padding: 40px 24px; border: 1px solid #E2D9CC; border-radius: 16px; background: #FFFFFF; text-align: center; }
+.state-icon { display: grid; width: 84px; height: 84px; place-items: center; border-radius: 50%; background: #FFEDD5; color: #932F0F; font-size: 34px; font-weight: 700; }
+.state-card h1 { margin: 0; color: #292524; font-size: 22px; font-weight: 650; }
+.state-card p { margin: 0; color: #57534E; font-size: 14px; line-height: 1.5; }
+.state-card .state-message { color: #932F0F; }
+.state-action { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 20px; border: 0; border-radius: 8px; color: #FFFFFF; background: #0F5C57; font-size: 14px; font-weight: 650; cursor: pointer; }
+.state-action:hover { background: #0B4440; }
+.state-action.is-retry { background: #932F0F; }
+.state-action.is-retry:hover { background: #7C2D12; }
+
+@keyframes skeleton-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes spinner-turn { to { transform: rotate(360deg); } }
+
+@media (max-width: 900px) {
+  .page-skeleton-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .spinner { animation-name: none; }
+}
