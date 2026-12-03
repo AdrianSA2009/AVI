@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Hand } from "lucide-react";
 
 type Tab = "random" | "person" | "code";
 
@@ -39,16 +40,17 @@ export function PairingCard({ connecting, onConnect, onCancel, onPreview }: {
           <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>{item.label}</button>
         ))}
       </div>
+      <span className="pairing-icon" aria-hidden="true"><Hand /></span>
       <h1 id="pairing-title">Hubungkan dengan lawan bicara</h1>
       {tab === "code" && (
         <>
-          <p>Bagikan kode sesi Anda, atau masukkan kode dari lawan bicara.</p>
+          <p>Bagikan kode sesi ini ke lawan bicara, atau masukkan kode dari mereka.</p>
           <div className="pairing-code">
             <div><span>Contoh kode sesi</span><strong>SIBI-4827</strong></div>
             <button type="button" className="chat-outline-button" disabled>Salin kode</button>
           </div>
           <form className="pairing-form" onSubmit={(event) => { event.preventDefault(); onConnect(); }}>
-            <label htmlFor="pairing-code-input">Kode dari lawan bicara</label>
+            <label htmlFor="pairing-code-input">atau masukkan kode dari lawan bicara</label>
             <input id="pairing-code-input" className="text-field" value={code} required pattern="[Ss][Ii][Bb][Ii]-[0-9]{4}" title="Format: SIBI-1234" placeholder="Contoh: SIBI-1234" maxLength={9} onChange={(event) => setCode(event.target.value)} />
             <button type="submit" className="primary-button">Hubungkan</button>
           </form>
@@ -70,6 +72,7 @@ export function PairingCard({ connecting, onConnect, onCancel, onPreview }: {
           </ul>
         </>
       )}
+      <p className="pairing-status">Pratinjau: pencarian lawan bicara belum tersedia</p>
     </section>
   );
 }

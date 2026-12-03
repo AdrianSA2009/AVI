@@ -32,6 +32,62 @@
 .state-action.is-retry { background: #932F0F; }
 .state-action.is-retry:hover { background: #7C2D12; }
 
+/* Timing follows the prototype: 1800 ms, then a 300 ms ease-out dissolve. */
+.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 28px; background: #134E4A; animation: splash-out 0.3s ease-out 1.8s forwards; }
+.splash-wordmark { display: flex; align-items: center; gap: 10px; color: #FAF7F2; font-family: var(--font-jakarta), var(--font-inter), sans-serif; font-size: 18px; }
+.splash-wordmark strong { font-weight: 600; }
+.splash-mark { position: relative; width: 32px; height: 20px; }
+.splash-mark i { position: absolute; top: 0; width: 20px; height: 20px; border-radius: 50%; }
+.splash-mark i:first-child { left: 0; background: #5EEAD4; }
+.splash-mark i:last-child { left: 12px; background: #FDBA74; opacity: 0.92; }
+.splash-spinner { width: 44px; height: 44px; border: 4.5px solid #5EEAD4; border-right-color: transparent; border-radius: 50%; animation: spinner-turn 0.9s linear infinite; }
+.splash-label { color: #99F6E4; font-size: 16px; font-weight: 500; }
+
+/* Dashboard placeholders */
+.chat-skeleton { display: grid; min-height: calc(100vh - 180px); grid-template-columns: minmax(0, 1fr) 360px; }
+.chat-skeleton-column { display: flex; flex-direction: column; gap: 14px; padding-right: 24px; }
+.chat-skeleton .is-header { height: 64px; flex: none; border-radius: 12px; }
+.chat-skeleton .is-message { width: min(100%, 260px); height: 52px; flex: none; border-radius: 16px; }
+.chat-skeleton .is-reply { width: min(100%, 300px); align-self: flex-end; }
+.chat-skeleton .is-long { width: min(100%, 300px); height: 110px; }
+.chat-skeleton .is-composer { height: 120px; flex: none; margin-top: auto; border-radius: 16px; }
+.chat-skeleton-panel { display: flex; flex-direction: column; gap: 14px; padding-left: 20px; border-left: 1px solid #E2D9CC; }
+.chat-skeleton .is-label { width: 140px; height: 18px; flex: none; border-radius: 6px; }
+.chat-skeleton .is-wide { width: 200px; }
+.chat-skeleton .is-camera { height: 240px; flex: none; border-radius: 12px; }
+.chat-skeleton .is-avatar { height: 150px; flex: none; border-radius: 12px; }
+
+.admin-skeleton { display: grid; gap: 24px; }
+.admin-skeleton .is-title { width: min(100%, 260px); height: 28px; border-radius: 7px; }
+.admin-skeleton-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.admin-skeleton-stats .skeleton { height: 84px; }
+.admin-skeleton-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.admin-skeleton-charts .skeleton { height: 240px; border-radius: 12px; }
+.admin-skeleton-rows { display: grid; gap: 14px; }
+.admin-skeleton-rows .skeleton { height: 28px; border-radius: 7px; }
+
+.user-skeleton { width: 32px; height: 32px; flex: none; border-radius: 50%; }
+
+@media (max-width: 1100px) {
+  .chat-skeleton { display: flex; flex-direction: column; gap: 14px; }
+  .chat-skeleton-column { display: contents; }
+  .chat-skeleton .is-composer { order: 2; margin-top: 0; }
+  .chat-skeleton-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); order: 1; margin-top: auto; padding: 0; border: 0; }
+  .chat-skeleton .is-label { display: none; }
+  .chat-skeleton .is-camera, .chat-skeleton .is-avatar { height: 200px; }
+}
+@media (max-width: 600px) {
+  .chat-skeleton-panel { display: none; }
+  .chat-skeleton .is-composer { height: 250px; margin-top: auto; }
+  .admin-skeleton { gap: 16px; }
+  .admin-skeleton-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-skeleton-stats .skeleton { height: 72px; }
+  .admin-skeleton-charts { grid-template-columns: minmax(0, 1fr); }
+  .admin-skeleton-charts .skeleton { height: 180px; }
+  .admin-skeleton-charts .skeleton + .skeleton { display: none; }
+}
+
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
 @keyframes skeleton-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes spinner-turn { to { transform: rotate(360deg); } }
 
@@ -39,5 +95,5 @@
   .page-skeleton-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skeleton, .spinner { animation-name: none; }
+  .skeleton, .spinner, .splash-spinner { animation-name: none; }
 }

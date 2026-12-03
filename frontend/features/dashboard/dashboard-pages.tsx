@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Camera, Hand, Upload } from "lucide-react";
+import { Camera, Download, Hand, Search, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { ConversationScreen } from "@/features/dashboard/conversation-screen";
 
@@ -107,7 +107,7 @@ export function AdminDashboard() {
             <h2 id="pending-samples-title">Kiriman gestur menunggu</h2>
             <table className="compact-admin-table">
               <thead><tr><th>Usulan arti</th><th>Waktu</th><th>Aksi</th></tr></thead>
-              <tbody>{sampleRows.slice(0, 3).map((item) => <tr key={item.phrase}><td>{item.phrase}</td><td>{item.date === "28/09" ? "2 jam lalu" : item.date === "27/09" ? "kemarin" : "2 hari lalu"}</td><td><Link className="review-link" href="/dashboard/admin/samples">Tinjau</Link></td></tr>)}</tbody>
+              <tbody>{sampleRows.slice(0, 3).map((item, index) => <tr key={item.phrase}><td>{item.phrase}</td><td>{["2 jam lalu", "kemarin", "2 hari lalu"][index]}</td><td><Link className="review-link" href="/dashboard/admin/samples">Tinjau</Link></td></tr>)}</tbody>
             </table>
           </section>
         </div>
@@ -181,11 +181,11 @@ export function AdminLibraryPage() {
   return (
     <AppShell role="admin" active="/dashboard/admin/library">
       <div className="admin-screen library-screen">
-        <AdminTitle title="Pustaka gestur" control={<div className="library-title-control"><input className="library-search" aria-label="Cari gestur" placeholder="⌕  Cari gestur" disabled /><button className="primary-button library-add-button" type="button" disabled>＋ Tambah gestur</button></div>} />
+        <AdminTitle title="Pustaka gestur" control={<div className="library-title-control"><span className="library-search-field"><Search aria-hidden="true" /><input className="library-search" aria-label="Cari gestur" placeholder="Cari gestur" disabled /></span><button className="primary-button library-add-button" type="button" disabled>＋ Tambah gestur</button></div>} />
         <div className="library-tabs" role="tablist" aria-label="Kategori gestur"><button type="button" role="tab" aria-selected="true" disabled>Alfabet</button><button type="button" role="tab" aria-selected="false" disabled>Angka</button><button type="button" role="tab" aria-selected="false" disabled>Kosakata</button><button type="button" role="tab" aria-selected="false" disabled>Media avatar</button></div>
         <section className="library-grid" aria-label="Gestur contoh">{libraryItems.map((item) => <article className="library-item" key={item.letter}><div className="library-letter">{item.letter}</div><h2>Huruf {item.letter}</h2><p>{item.samples} sampel</p><div><button type="button" disabled>Ubah</button><button type="button" disabled>Hapus</button></div></article>)}</section>
         <div className="pagination-controls library-pagination"><button type="button" disabled>‹</button><button className="is-current" type="button" disabled>1</button><button type="button" disabled>2</button><button type="button" disabled>›</button></div>
-        <section className="library-editor" aria-labelledby="library-editor-title"><h2 id="library-editor-title">Tambah atau ubah gestur</h2><div className="library-editor-fields"><label>Label<input className="text-field" placeholder="Contoh: A" disabled /></label><label>Kategori<select className="text-field" disabled defaultValue="alfabet"><option value="alfabet">Alfabet</option></select></label><label>Media avatar atau video<input className="text-field" type="text" placeholder="Pilih berkas" disabled /></label></div><div className="library-editor-actions"><button className="primary-button" type="button" disabled>Simpan</button><button className="text-button" type="button" disabled>Batal</button></div></section>
+        <section className="library-editor" aria-labelledby="library-editor-title"><h2 id="library-editor-title">Tambah atau ubah gestur</h2><div className="library-editor-fields"><label>Label<input className="text-field" placeholder="Contoh: A" disabled /></label><label>Kategori<select className="text-field" disabled defaultValue=""><option value="">Pilih kategori</option></select></label><label>Media avatar atau video<span className="file-field"><input className="text-field" type="text" placeholder="Pilih berkas" disabled /><Upload aria-hidden="true" /></span></label></div><div className="library-editor-actions"><button className="primary-button" type="button" disabled>Simpan</button><button className="text-button" type="button" disabled>Batal</button></div></section>
       </div>
     </AppShell>
   );
@@ -197,8 +197,8 @@ export function AdminLogsPage() {
       <div className="admin-screen logs-screen">
         <AdminTitle title="Log translasi" />
         <section className="log-metrics" aria-label="Metrik log contoh"><article><span>FPS rata-rata</span><strong>18</strong></article><article><span>Latensi rata-rata</span><strong>420 ms</strong></article><article><span>Akurasi deteksi</span><strong>91%</strong></article><article><span>Galat WebSocket</span><strong>0,8%</strong></article></section>
-        <div className="log-filters"><label><span className="visually-hidden">Tanggal</span><select disabled defaultValue=""> <option value="">Tanggal</option></select></label><label><span className="visually-hidden">Arah</span><select disabled defaultValue=""> <option value="">Arah</option></select></label><label><span className="visually-hidden">Status</span><select disabled defaultValue=""><option value="">Status</option></select></label><button className="export-button" type="button" disabled>⇩ Ekspor CSV</button></div>
-        <div className="log-table-wrap"><table className="log-table"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Arah</th><th>Masukan</th><th>Hasil</th><th>Keyakinan</th><th>Latensi</th><th>Status</th></tr></thead><tbody>{activityRows.map((item, index) => <tr key={`${item.time}-${item.user}`}><td>{item.time}</td><td>{item.user}</td><td><span className={`direction-dot ${index % 2 ? "is-orange" : "is-teal"}`} />{item.direction}</td><td>{item.input}</td><td>{item.result}</td><td>{item.confidence}</td><td>{item.latency}</td><td><span className={`log-status${item.status === "Berhasil" ? " is-success" : " is-error"}`}>{item.status}</span></td></tr>)}</tbody></table></div>
+        <div className="log-filters"><label><span className="visually-hidden">Tanggal</span><select disabled defaultValue=""> <option value="">Tanggal</option></select></label><label><span className="visually-hidden">Arah</span><select disabled defaultValue=""> <option value="">Arah</option></select></label><label><span className="visually-hidden">Status</span><select disabled defaultValue=""><option value="">Status</option></select></label><button className="export-button" type="button" disabled><Download aria-hidden="true" /> Ekspor CSV</button></div>
+        <div className="log-table-wrap"><table className="log-table"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Arah</th><th>Masukan</th><th>Hasil</th><th>Keyakinan</th><th>Latensi</th><th>Status</th></tr></thead><tbody>{activityRows.map((item) => <tr key={`${item.time}-${item.user}`}><td>{item.time}</td><td>{item.user}</td><td><span className={`direction-dot ${item.direction.startsWith("Isyarat") ? "is-teal" : "is-orange"}`} />{item.direction}</td><td>{item.input}</td><td>{item.result}</td><td>{item.confidence}</td><td>{item.latency}</td><td><span className={`log-status${item.status === "Berhasil" ? " is-success" : " is-error"}`}>{item.status}</span></td></tr>)}</tbody></table></div>
         <div className="pagination-controls log-pagination"><button type="button" disabled>‹</button><button className="is-current" type="button" disabled>1</button><button type="button" disabled>2</button><button type="button" disabled>›</button></div>
       </div>
     </AppShell>

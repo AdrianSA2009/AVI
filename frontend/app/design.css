@@ -1,0 +1,49 @@
+/* Adjustments that bring screens in line with the FigCraft frames. Loaded last so these rules win. */
+
+/* Sign in and registration */
+.auth-layout .auth-form-wrap { width: min(100%, 380px); }
+.auth-layout .auth-form-wrap h1 { margin-bottom: 6px; color: #134E4A; font-size: 24px; font-weight: 600; }
+.auth-layout .auth-description { margin-bottom: 18px; color: #57534E; font-size: 14px; }
+.auth-layout .auth-form { gap: 18px; }
+.auth-layout .auth-field { gap: 6px; }
+.auth-layout .field-label { color: #292524; font-size: 14px; font-weight: 500; }
+.auth-layout .password-hint { margin: 0; color: #57534E; font-size: 14px; }
+.auth-layout .text-field { border-color: #857D72; font-size: 16px; }
+.auth-layout .auth-form .auth-submit { margin-top: 0; font-size: 16px; }
+.auth-layout .auth-switch { color: #57534E; font-size: 14px; }
+@media (min-width: 901px) {
+  .auth-layout .auth-tagline { color: #CCFBF1; font-size: 16px; line-height: 1.5; }
+}
+
+/* User dashboard topbar uses the dark logo on the light header */
+.dashboard-layout:not(.is-admin-layout) .dashboard-brand-mark i:first-child { background: #0F5C57; }
+.dashboard-layout:not(.is-admin-layout) .dashboard-brand-mark i:last-child { background: #932F0F; }
+
+/* Pairing card */
+.dashboard-layout .pairing-icon { display: grid; width: 72px; height: 72px; place-items: center; justify-self: center; border-radius: 50%; background: #134E4A; color: #99F6E4; }
+.pairing-icon svg { width: 40px; height: 40px; }
+.dashboard-layout .pairing-card h1 { color: #134E4A; font-size: 22px; font-weight: 700; }
+.dashboard-layout .pairing-form label { color: #57534E; font-size: 13px; font-weight: 500; text-align: center; }
+.dashboard-layout .pairing-status { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; }
+.pairing-status::before { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #857D72; content: ""; }
+
+/* Dropdown arrow as drawn in the design */
+.dashboard-layout select { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2357534E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 12px center !important; }
+
+/* Admin library and logs */
+.library-search-field, .file-field { position: relative; display: flex; align-items: center; }
+.library-search-field svg, .file-field svg { position: absolute; width: 18px; height: 18px; color: #57534E; pointer-events: none; }
+.library-search-field svg { left: 13px; }
+.dashboard-layout .library-search-field .library-search { padding-left: 40px; }
+.file-field .text-field { width: 100%; padding-right: 42px; }
+.file-field svg { right: 13px; }
+.dashboard-layout .export-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.export-button svg { width: 18px; height: 18px; }
+@media (max-width: 600px) {
+  .library-search-field { min-width: 0; flex: 1; }
+}
+
+/* Own submissions */
+.dashboard-layout .my-submission-row { font-size: 14px; }
+.dashboard-layout .rejection-note > span { font-size: 14px; }
+.dashboard-layout .rejection-note p { font-size: 16px; }

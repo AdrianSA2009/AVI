@@ -80,7 +80,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               <>
                 <div className="auth-field">
                   <label className="field-label" htmlFor="full-name">Nama lengkap</label>
-                  <input className="text-field" id="full-name" name="name" autoComplete="name" placeholder="Nama Anda" required />
+                  <input className="text-field" id="full-name" name="name" autoComplete="name" placeholder="Nama sesuai identitas" required />
                 </div>
               </>
             )}
@@ -90,14 +90,14 @@ export function AuthPage({ mode }: AuthPageProps) {
             </div>
             <div className="auth-field">
               <label className="field-label" htmlFor="password">Kata sandi</label>
-              <input className="text-field" id="password" name="password" type="password" autoComplete={isLogin ? "current-password" : "new-password"} placeholder="••••••••••" minLength={8} required />
+              <input className="text-field" id="password" name="password" type="password" autoComplete={isLogin ? "current-password" : "new-password"} placeholder="Masukkan kata sandi" minLength={8} required />
               <span className="password-hint">Minimal 8 karakter.</span>
             </div>
             {!isLogin && (
               <>
                 <div className="auth-field">
                   <label className="field-label" htmlFor="confirm-password">Ulangi kata sandi</label>
-                  <input className="text-field" id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="••••••••" minLength={8} required />
+                  <input className="text-field" id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Ulangi kata sandi" minLength={8} required />
                 </div>
                 <fieldset className="auth-role-fieldset">
                   <legend className="field-label">Saya mendaftar sebagai</legend>
