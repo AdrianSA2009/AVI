@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
+import { Anchor, Button, Paper, Stack, Text, Title } from "@mantine/core";
 
 export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
@@ -9,12 +11,15 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 
   return (
     <main className="state-page">
-      <div className="state-card" role="alert">
-        <span className="state-icon" aria-hidden="true">!</span>
-        <h1>Terjadi kesalahan</h1>
-        <p className="state-message">Halaman gagal ditampilkan. Coba lagi.</p>
-        <button className="state-action is-retry" type="button" onClick={() => retry()}>Coba lagi</button>
-      </div>
+      <Paper className="state-card" role="alert" p="xl" radius="lg" shadow="sm">
+        <Stack align="center" gap="md">
+          <span className="state-icon" aria-hidden="true">!</span>
+          <Title order={1} ta="center">Terjadi kesalahan</Title>
+          <Text c="dimmed" ta="center">Halaman gagal ditampilkan. Coba lagi.</Text>
+          <Button type="button" onClick={() => retry()} size="md">Coba lagi</Button>
+          <Anchor component={Link} href="/" c="teal">Ke halaman masuk</Anchor>
+        </Stack>
+      </Paper>
     </main>
   );
 }

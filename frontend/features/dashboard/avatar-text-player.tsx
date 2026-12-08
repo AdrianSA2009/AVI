@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Button, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
 import SignAvatar, { type SignAvatarHandle } from "@/components/sign-avatar";
 import { UNSUPPORTED_FINGERSPELLING_LETTERS } from "@/components/sign-avatar/fbx-fingerspelling";
 import { PROCEDURAL_HAND_URL } from "@/components/sign-avatar/procedural-hand/build-hand";
@@ -37,8 +38,8 @@ export function AvatarTextPlayer() {
     setStatus(completed ? `Selesai mengeja "${normalized.trim()}".` : "Pemutaran pose dihentikan.");
   };
   return (
-    <div className="avatar-text-player">
-      <div className="avatar-model-stage">
+    <Stack className="avatar-text-player" gap="sm">
+      <Paper className="avatar-model-stage" p={0} radius="md">
         <SignAvatar
           apiRef={api}
           autoPlay={false}
@@ -51,15 +52,14 @@ export function AvatarTextPlayer() {
           onWarning={setStatus}
           onFinish={() => setStatus("Pose ejaan selesai diputar.")}
         />
-      </div>
-      <label htmlFor="avatar-spelling-text">Teks untuk dieja dengan bahasa isyarat</label>
-      <input id="avatar-spelling-text" className="text-field" value={text} maxLength={60} onChange={(event) => setText(event.target.value)} />
-      <div className="avatar-playback-actions">
-        <button className="primary-button" type="button" onClick={() => void play()}>Eja teks</button>
-        <button className="stage-control" type="button" onClick={() => { api.current?.stop(); setStatus("Pemutaran dihentikan."); }}>Berhenti</button>
-      </div>
-      <p className="avatar-data-notice">Teks dieja huruf demi huruf dengan pose alfabet eksperimental, bukan diterjemahkan maknanya. J dan Z yang memerlukan gerakan khusus belum didukung. Kamera tidak mengendalikan avatar.</p>
-      {status && <p className="avatar-playback-status" role="status">{status}</p>}
-    </div>
+      </Paper>
+      <TextInput label="Teks untuk dieja dengan bahasa isyarat" id="avatar-spelling-text" value={text} maxLength={60} onChange={(event) => setText(event.currentTarget.value)} size="md" />
+      <Group className="avatar-playback-actions">
+        <Button type="button" size="md" color="evergreen" onClick={() => void play()}>Eja teks</Button>
+        <Button variant="outline" color="teal" size="md" type="button" onClick={() => { api.current?.stop(); setStatus("Pemutaran dihentikan."); }}>Berhenti</Button>
+      </Group>
+      <Text className="avatar-data-notice" size="sm">Teks dieja huruf demi huruf dengan pose alfabet eksperimental, bukan diterjemahkan maknanya. J dan Z yang memerlukan gerakan khusus belum didukung. Kamera tidak mengendalikan avatar.</Text>
+      {status && <Text className="avatar-playback-status" size="sm" role="status">{status}</Text>}
+    </Stack>
   );
 }

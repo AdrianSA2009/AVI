@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { Button } from "@mantine/core";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { LoadingState } from "@/components/loading-states";
@@ -237,12 +238,12 @@ export default function SignAvatar({
           {warnings.map((w) => (
             <div key={w}>⚠ {w}</div>
           ))}
-          <button
+          <Button
             onClick={() => setWarnings([])}
             style={{ marginTop: 6, background: "none", border: "1px solid #ffe6a8", color: "inherit", borderRadius: 4, cursor: "pointer" }}
           >
             Tutup
-          </button>
+          </Button>
         </div>
       )}
 

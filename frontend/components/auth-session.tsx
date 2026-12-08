@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Skeleton } from "@/components/loading-states";
+import { ChevronDown, LogOut } from "lucide-react";
+import { Anchor, Avatar, Button, Group, Menu, Skeleton, Stack, Text } from "@mantine/core";
 import { AuthError, getCurrentUser, homeByRole, logout, type User, type UserRole } from "@/services/auth";
 
 const UserContext = createContext<User | null>(null);
@@ -39,8 +40,8 @@ export function AuthGuard({ role, fallback, children }: { role: UserRole; fallba
     if (!error) return fallback;
     return (
       <main className="auth-checking">
-        <p role="status">{error}</p>
-        <Link href="/login">Ke halaman masuk</Link>
+        <Text role="status">{error}</Text>
+        <Anchor component={Link} href="/login">Ke halaman masuk</Anchor>
       </main>
     );
   }
@@ -53,27 +54,82 @@ export function UserInitial({ className }: { className: string }) {
   return <span className={className} aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>;
 }
 
-export function UserName({ className }: { className?: string }) {
-  const user = useContext(UserContext);
-  return <span className={className}>{user?.name}</span>;
-}
-
-export function LogoutButton({ className }: { className: string }) {
+function useLogoutAction() {
   const router = useRouter();
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState(false);
+  const [pending, setPending] = useState(false);
 
   async function handleClick() {
+    setPending(true);
+    setError(false);
     try {
       await logout();
       router.replace("/login");
     } catch {
-      setFailed(true);
+      setError(true);
+    } finally {
+      setPending(false);
     }
   }
 
+  return { error, pending, handleClick };
+}
+
+const roleLabels: Record<UserRole, string> = {
+  sign: "Pengguna bahasa isyarat",
+  general: "Pengguna umum",
+  admin: "Administrator",
+};
+
+export function UserAccountMenu({ className, dark = false, fullWidth = false }: {
+  className?: string;
+  dark?: boolean;
+  fullWidth?: boolean;
+}) {
+  const user = useContext(UserContext);
+  const { error, pending, handleClick } = useLogoutAction();
+  const triggerColor = dark ? "#e2f2eb" : "#005047";
+  const avatarColor = dark ? "#f4c95d" : "#005047";
+
   return (
-    <button className={className} type="button" onClick={() => void handleClick()}>
-      <span aria-hidden="true">↪</span> {failed ? "Gagal keluar, coba lagi" : "Keluar"}
-    </button>
+    <Menu position="bottom-end" withArrow shadow="md" width={260} closeOnItemClick>
+      <Menu.Target>
+        <Button
+          className={className}
+          type="button"
+          variant="subtle"
+          color={triggerColor}
+          size="sm"
+          radius="md"
+          fullWidth={fullWidth}
+          leftSection={<Avatar color={avatarColor} radius="xl" size="sm"><UserInitial className="dashboard-avatar-initial" /></Avatar>}
+          rightSection={<ChevronDown size={16} aria-hidden="true" />}
+          aria-label={`Menu akun${user ? ` ${user.name}` : ""}`}
+        >
+          {user?.name ?? "Memuat akun"}
+        </Button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Group gap="sm" px="sm" py="xs" wrap="nowrap">
+          <Avatar color="#005047" radius="xl" size="md">{user?.name.charAt(0).toUpperCase() ?? <UserInitial className="dashboard-avatar-initial" />}</Avatar>
+          <Stack gap={2} style={{ minWidth: 0 }}>
+            <Text size="sm" fw={600} truncate>{user?.name ?? "Memuat akun"}</Text>
+            <Text size="xs" c="dimmed" truncate>{user ? roleLabels[user.role] : "Memuat profil..."}</Text>
+            {user?.email && <Text size="xs" c="dimmed" truncate>{user.email}</Text>}
+          </Stack>
+        </Group>
+        <Menu.Divider />
+        <Menu.Item
+          leftSection={<LogOut size={16} aria-hidden="true" />}
+          color="#005047"
+          disabled={pending}
+          closeMenuOnClick={false}
+          onClick={() => void handleClick()}
+        >
+          {pending ? "Sedang keluar..." : "Keluar"}
+        </Menu.Item>
+        {error && <Text role="status" size="xs" c="red" px="sm" pb="xs">Gagal keluar. Coba lagi.</Text>}
+      </Menu.Dropdown>
+    </Menu>
   );
 }

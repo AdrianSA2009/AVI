@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Mic } from "lucide-react";
+import { ActionIcon, Alert, Button, Group, Paper, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
 
 type ComposerProps = { onSend: (text: string) => void };
 
@@ -14,16 +15,22 @@ export function SignComposer({ onSend }: ComposerProps) {
     setDraft("");
   };
   return (
-    <form className="chat-composer" onSubmit={submit}>
-      <div className="chat-composer-field">
-        <label htmlFor="sign-draft">Draf pesan, boleh diedit sebelum dikirim</label>
-        <input id="sign-draft" className="text-field" value={draft} maxLength={200} placeholder="Ketik draf pesan" onChange={(event) => setDraft(event.target.value)} />
-      </div>
-      <div className="chat-composer-actions">
-        <button className="primary-button" type="submit" disabled={!draft.trim()}>Kirim</button>
-        <button className="chat-outline-button" type="button" disabled={!draft} onClick={() => setDraft("")}>Ulangi</button>
-      </div>
-    </form>
+    <Paper component="form" className="chat-composer" aria-label="Kirim draf pesan" onSubmit={submit} p="md" radius="lg" withBorder>
+      <Group className="chat-composer-fields" align="flex-end" gap="sm" wrap="wrap">
+        <TextInput
+          id="sign-draft"
+          label="Draf pesan, boleh diedit sebelum dikirim"
+          value={draft}
+          maxLength={200}
+          placeholder="Ketik draf pesan"
+          onChange={(event) => setDraft(event.currentTarget.value)}
+          style={{ flex: 1 }}
+          size="md"
+        />
+        <Button type="submit" color="evergreen" disabled={!draft.trim()} size="md">Kirim</Button>
+        <Button variant="default" type="button" disabled={!draft} onClick={() => setDraft("")} size="md">Hapus draf</Button>
+      </Group>
+    </Paper>
   );
 }
 
@@ -37,19 +44,46 @@ export function VoiceComposer({ onSend }: ComposerProps) {
     setText("");
   };
   return (
-    <form className="chat-composer is-voice" onSubmit={submit}>
-      <div className="mode-switch" role="group" aria-label="Mode input">
-        <button type="button" className={mode === "voice" ? "is-active" : ""} aria-pressed={mode === "voice"} onClick={() => setMode("voice")}>Suara</button>
-        <button type="button" className={mode === "text" ? "is-active" : ""} aria-pressed={mode === "text"} onClick={() => setMode("text")}>Teks</button>
-      </div>
-      <div className="chat-composer-row">
-        <div className="chat-composer-field">
-          <label htmlFor="voice-draft">{mode === "voice" ? "Input suara belum tersedia" : "Pesan teks"}</label>
-          <input id="voice-draft" className="text-field" value={mode === "voice" ? "" : text} maxLength={200} disabled={mode === "voice"} placeholder={mode === "voice" ? "Pilih Teks untuk mencoba" : "Ketik pesan"} onChange={(event) => setText(event.target.value)} />
-        </div>
-        {mode === "voice" && <button className="chat-mic-button" type="button" disabled aria-label="Mikrofon belum tersedia"><Mic aria-hidden="true" /></button>}
-        <button className="primary-button" type="submit" disabled={mode !== "text" || !text.trim()}>Kirim</button>
-      </div>
-    </form>
+    <Paper component="form" className="chat-composer is-voice" aria-label="Kirim pesan suara atau teks" onSubmit={submit} p="md" radius="lg" withBorder>
+      <Stack gap="sm">
+        <Group justify="space-between" align="center" gap="sm" wrap="wrap">
+          <Text size="sm" fw={600}>Cara mengirim</Text>
+          <SegmentedControl
+            aria-label="Mode input"
+            value={mode}
+            onChange={(value) => setMode(value as "voice" | "text")}
+            data={[
+              { value: "voice", label: "Suara" },
+              { value: "text", label: "Teks" },
+            ]}
+            size="md"
+          />
+        </Group>
+        {mode === "voice" && (
+          <Alert color="orange" variant="light" title="Input suara belum tersedia">
+            Pilih mode teks untuk mencoba alur pratinjau percakapan.
+          </Alert>
+        )}
+        <Group className="chat-composer-fields" align="flex-end" gap="sm" wrap="wrap">
+          <TextInput
+            id="voice-draft"
+            label="Pesan teks"
+            value={mode === "voice" ? "" : text}
+            maxLength={200}
+            disabled={mode === "voice"}
+            placeholder={mode === "voice" ? "Pilih Teks untuk mencoba" : "Ketik pesan"}
+            onChange={(event) => setText(event.currentTarget.value)}
+            style={{ flex: 1 }}
+            size="md"
+          />
+          {mode === "voice" && (
+            <ActionIcon size={42} variant="default" disabled aria-label="Mikrofon belum tersedia">
+              <Mic size={18} aria-hidden="true" />
+            </ActionIcon>
+          )}
+          <Button type="submit" color="evergreen" disabled={mode !== "text" || !text.trim()} size="md">Kirim</Button>
+        </Group>
+      </Stack>
+    </Paper>
   );
 }

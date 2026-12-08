@@ -34,7 +34,7 @@
 
 /* Timing follows the prototype: 1800 ms, then a 300 ms ease-out dissolve. */
 .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 28px; background: #134E4A; animation: splash-out 0.3s ease-out 1.8s forwards; }
-.splash-wordmark { display: flex; align-items: center; gap: 10px; color: #FAF7F2; font-family: var(--font-jakarta), var(--font-inter), sans-serif; font-size: 18px; }
+.splash-wordmark { display: flex; align-items: center; gap: 10px; color: #FAF7F2; font-family: var(--font-roboto-condensed), sans-serif; font-size: 18px; }
 .splash-wordmark strong { font-weight: 600; }
 .splash-mark { position: relative; width: 32px; height: 20px; }
 .splash-mark i { position: absolute; top: 0; width: 20px; height: 20px; border-radius: 50%; }

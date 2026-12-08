@@ -1,5 +1,5 @@
 // Session-check placeholders following the "Memuat" design frames for each dashboard.
-import { Skeleton } from "@/components/loading-states";
+import { Skeleton } from "@mantine/core";
 
 function ChatSkeleton() {
   return (

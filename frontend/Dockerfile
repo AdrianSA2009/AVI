@@ -4,10 +4,10 @@ WORKDIR /app
 
 COPY package*.json ./
 COPY scripts ./scripts
-RUN npm ci
+RUN npm ci && cp package-lock.json node_modules/.lock-sync
 
 COPY . .
 
 EXPOSE 3000
 
-CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
+CMD ["sh", "-c", "cmp -s package-lock.json node_modules/.lock-sync || (npm ci && cp package-lock.json node_modules/.lock-sync); exec npm run dev -- --hostname 0.0.0.0"]

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Accordion, Badge, Box, Button, Grid, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { SignComposer, VoiceComposer } from "@/components/chat/composers";
 import { EmptyConversation, MessageBubble, SessionHeader, SystemMessage, TypingIndicator } from "@/components/chat/messages";
 import type { ChatMessage, ChatRole, MessageSource } from "@/components/chat/types";
@@ -65,42 +66,73 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
   }
 
   return (
-    <div className="dashboard-page">
-      <div className="chat-preview-controls" role="group" aria-label="Pratinjau status percakapan">
-        <span>Pratinjau status:</span>
-        {scenarios.map((item) => (
-          <button key={item.id} type="button" aria-pressed={scenario === item.id} onClick={() => show(item.id)}>{item.label}</button>
-        ))}
-      </div>
-      <div className="chat-layout">
-        <section className="chat-column" aria-label="Percakapan">
-          <SessionHeader partnerSource={partner} onEnd={() => { show("empty"); setPhase("pairing"); }} />
-          <ol className="chat-list" aria-live="polite">
-            <SystemMessage>Mode pratinjau: pesan tidak dikirim ke siapa pun</SystemMessage>
-            {scenario === "failed" && <SystemMessage tone="warning">{role === "sign" ? "Gestur tidak dikenali. Ulangi isyarat." : "Pesan belum berhasil diterjemahkan."}</SystemMessage>}
-            {messages.length === 0 && <EmptyConversation role={own} />}
-            {messages.map((message) => <MessageBubble key={message.id} message={message} onRetry={retry} />)}
-            {scenario === "sample" && <TypingIndicator source={partner} />}
-          </ol>
-          {role === "sign" ? <SignComposer onSend={send} /> : <VoiceComposer onSend={send} />}
-        </section>
-        <aside className="chat-side" aria-label={role === "sign" ? "Kamera dan pemutar isyarat" : "Visualisasi isyarat"}>
-          {role === "sign" && (
-            <section aria-labelledby="chat-camera-title">
-              <h2 id="chat-camera-title">Kamera</h2>
-              <div className="camera-stage"><SignCamera /></div>
-            </section>
-          )}
-          <section aria-labelledby="chat-avatar-title">
-            <h2 id="chat-avatar-title">{role === "sign" ? "Pemutar isyarat lawan bicara" : "Visualisasi isyarat SIBI"}</h2>
-            <AvatarTextPlayer />
-          </section>
-          <p className="chat-preview-note">
-            {role === "sign" ? "Deteksi kamera hanya untuk huruf statis dan belum mengisi draf secara otomatis. " : ""}
-            Pemutar mengeja huruf demi huruf, bukan menerjemahkan kalimat.
-          </p>
-        </aside>
-      </div>
-    </div>
+    <Stack className="dashboard-page chat-page" gap="md">
+      <Accordion className="chat-preview-controls" variant="separated" radius="md">
+        <Accordion.Item value="preview">
+          <Accordion.Control>
+            <Group gap="sm">
+              <Text size="sm" fw={600}>Contoh kondisi percakapan</Text>
+              <Badge color="orange" variant="light" size="sm">Pratinjau</Badge>
+            </Group>
+          </Accordion.Control>
+          <Accordion.Panel>
+            <Stack gap="sm">
+              <Text size="sm" c="dimmed">Pilih keadaan contoh untuk melihat bagaimana pesan dan status ditampilkan.</Text>
+              <Group gap="xs">
+                {scenarios.map((item) => (
+                  <Button key={item.id} type="button" variant={scenario === item.id ? "light" : "default"} color="evergreen" size="sm" aria-pressed={scenario === item.id} onClick={() => show(item.id)}>{item.label}</Button>
+                ))}
+              </Group>
+            </Stack>
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>
+      <Grid className="chat-layout" gap="lg" align="stretch">
+        <Grid.Col span={{ base: 12, lg: 8 }}>
+          <Stack className="chat-column" gap="md">
+            <SessionHeader partnerSource={partner} onEnd={() => { show("empty"); setPhase("pairing"); }} />
+            <Paper className="chat-log" component="section" aria-label="Riwayat percakapan" p="md" radius="lg" withBorder>
+              <ScrollArea className="chat-scroll" type="auto" offsetScrollbars>
+                <Box component="ol" className="chat-list" aria-live="polite">
+                  <SystemMessage>Pesan pratinjau · tidak dikirim ke lawan bicara</SystemMessage>
+                  {scenario === "failed" && <SystemMessage tone="warning">{role === "sign" ? "Gestur tidak dikenali. Ulangi isyarat." : "Pesan belum berhasil diterjemahkan."}</SystemMessage>}
+                  {messages.length === 0 && <EmptyConversation role={own} />}
+                  {messages.map((message) => <MessageBubble key={message.id} message={message} onRetry={retry} />)}
+                  {scenario === "sample" && <TypingIndicator source={partner} />}
+                </Box>
+              </ScrollArea>
+            </Paper>
+            {role === "sign" ? <SignComposer onSend={send} /> : <VoiceComposer onSend={send} />}
+          </Stack>
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, lg: 4 }}>
+          <Stack className="chat-side" component="aside" aria-label={role === "sign" ? "Kamera dan pemutar isyarat" : "Visualisasi isyarat"} gap="md">
+            {role === "sign" && (
+              <Paper component="section" aria-labelledby="chat-camera-title" p="md" radius="lg" withBorder>
+                <Stack gap="sm">
+                  <Group justify="space-between" align="center">
+                    <Title id="chat-camera-title" order={2} size="h4">Kamera</Title>
+                    <Badge color="gray" variant="light" size="sm">Deteksi lokal</Badge>
+                  </Group>
+                  <Paper className="camera-stage" p={0} radius="md"><SignCamera /></Paper>
+                </Stack>
+              </Paper>
+            )}
+            <Paper component="section" aria-labelledby="chat-avatar-title" p="md" radius="lg" withBorder>
+              <Stack gap="sm">
+                <Title id="chat-avatar-title" order={2} size="h4">{role === "sign" ? "Pemutar isyarat lawan bicara" : "Visualisasi isyarat SIBI"}</Title>
+                <AvatarTextPlayer />
+              </Stack>
+            </Paper>
+            <Paper className="chat-preview-note" p="sm" radius="md" withBorder>
+              <Text c="dimmed" size="sm">
+                {role === "sign" ? "Deteksi kamera hanya untuk huruf statis dan belum mengisi draf secara otomatis. " : ""}
+                Pemutar mengeja huruf demi huruf, bukan menerjemahkan kalimat.
+              </Text>
+            </Paper>
+          </Stack>
+        </Grid.Col>
+      </Grid>
+    </Stack>
   );
 }

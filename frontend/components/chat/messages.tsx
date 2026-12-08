@@ -1,4 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { Avatar, Badge, Button, Group, Loader, Paper, Stack, Text, ThemeIcon, Title } from "@mantine/core";
+import { MessageCircle, RotateCcw } from "lucide-react";
 import type { ChatMessage, MessageSource, MessageStatus } from "./types";
 
 const statusText: Record<MessageStatus, string> = {
@@ -12,51 +16,87 @@ const statusText: Record<MessageStatus, string> = {
 export function SessionHeader({ partnerSource, onEnd }: { partnerSource: MessageSource; onEnd: () => void }) {
   const partner = partnerSource === "sign" ? "Pengguna isyarat" : "Pengguna umum";
   return (
-    <div className={`chat-session is-${partnerSource}`}>
-      <span className="chat-session-avatar" aria-hidden="true">L</span>
-      <div className="chat-session-info">
-        <h2>Lawan bicara</h2>
-        <p>Pratinjau · lewat {partnerSource === "sign" ? "isyarat" : "suara"}</p>
-      </div>
-      <span className="chat-session-role">{partner}</span>
-      <button type="button" className="chat-end-button" onClick={onEnd}>Akhiri sesi</button>
-    </div>
+    <Paper className={`chat-session is-${partnerSource}`} p="md" radius="lg" withBorder>
+      <Group justify="space-between" wrap="wrap" gap="md">
+        <Group gap="sm" wrap="nowrap">
+          <Avatar color={partnerSource === "sign" ? "teal" : "orange"} radius="xl">L</Avatar>
+          <Stack className="chat-session-info" gap={0}>
+            <Title order={2} size="h4">Lawan bicara</Title>
+            <Text size="sm">Pratinjau · lewat {partnerSource === "sign" ? "isyarat" : "suara"}</Text>
+          </Stack>
+        </Group>
+        <Group gap="xs" wrap="wrap">
+          <Badge variant="light" color={partnerSource === "sign" ? "teal" : "orange"} size="sm">{partner}</Badge>
+          <Button type="button" variant="subtle" color="red" size="sm" onClick={onEnd}>Akhiri sesi</Button>
+        </Group>
+      </Group>
+    </Paper>
   );
 }
 
 export function SystemMessage({ tone = "info", children }: { tone?: "info" | "warning"; children: ReactNode }) {
-  return <li className={`chat-system is-${tone}`}><span>{children}</span></li>;
+  return (
+    <Paper component="li" className={`chat-system is-${tone}`} p="xs" radius="md" withBorder>
+      <Group gap="xs" wrap="nowrap">
+        <Badge variant="light" color={tone === "warning" ? "orange" : "evergreen"} size="sm">
+          {tone === "warning" ? "Perlu perhatian" : "Info"}
+        </Badge>
+        <Text size="sm">{children}</Text>
+      </Group>
+    </Paper>
+  );
 }
 
 export function MessageBubble({ message, onRetry }: { message: ChatMessage; onRetry?: (id: string) => void }) {
   const { id, own, source, text, time, status } = message;
   const sender = own ? "Anda" : "Lawan bicara";
+  const failed = status === "failed";
   return (
-    <li className={`chat-message is-${source}${own ? " is-own" : ""} is-${status}`}>
-      <span className="chat-message-sender">{sender} · {source === "sign" ? "isyarat" : "suara atau teks"}</span>
-      <p>{text}</p>
-      <span className="chat-message-meta">
-        {time} · {statusText[status]}
-        {status === "failed" && onRetry && <button type="button" onClick={() => onRetry(id)}>Coba lagi</button>}
-      </span>
-    </li>
+    <Paper component="li" className={`chat-message is-${source}${own ? " is-own" : ""} is-${status}`} p="sm" radius="md" withBorder>
+      <Stack gap={6}>
+        <Group justify="space-between" gap="xs" wrap="wrap">
+          <Text size="xs" fw={600} c={failed ? "dark.7" : "white"}>{sender}</Text>
+          <Badge color={failed ? "red" : "white"} variant={failed ? "light" : "outline"} size="xs">
+            {source === "sign" ? "Isyarat" : "Suara atau teks"}
+          </Badge>
+        </Group>
+        <Text size="md" fw={500} c={failed ? "dark.8" : "white"}>{text}</Text>
+        <Group justify="space-between" gap="xs">
+          <Text size="xs" c={failed ? "dark.5" : "white"}>{time} · {statusText[status]}</Text>
+          {failed && onRetry && (
+            <Button type="button" variant="subtle" color="red" size="xs" leftSection={<RotateCcw size={14} />} onClick={() => onRetry(id)}>
+              Coba lagi
+            </Button>
+          )}
+        </Group>
+      </Stack>
+    </Paper>
   );
 }
 
 export function TypingIndicator({ source }: { source: MessageSource }) {
   return (
-    <li className={`chat-typing is-${source}`}>
-      <span className="chat-message-sender">Lawan bicara sedang {source === "sign" ? "berisyarat" : "berbicara"}…</span>
-      <span className="chat-typing-dots" aria-hidden="true"><i /><i /><i /></span>
-    </li>
+    <Paper component="li" className="chat-typing" p="sm" radius="md" withBorder>
+      <Group gap="sm">
+        <Text size="sm">Lawan bicara sedang {source === "sign" ? "berisyarat" : "berbicara"}…</Text>
+        <Loader type="dots" size={18} color="evergreen" aria-label="Sedang mengetik" />
+      </Group>
+    </Paper>
   );
 }
 
 export function EmptyConversation({ role }: { role: MessageSource }) {
   return (
-    <li className={`chat-empty is-${role}`}>
-      <strong>Belum ada percakapan</strong>
-      <p>{role === "sign" ? "Tulis draf di bawah. Hasil deteksi huruf tampil di panel kamera." : "Ketik pesan di bawah untuk mencoba tampilan percakapan."}</p>
-    </li>
+    <Paper component="li" className="chat-empty" p="xl" radius="lg" withBorder>
+      <Stack align="center" gap="sm">
+        <ThemeIcon size={52} radius="xl" color="evergreen" variant="light" aria-hidden="true">
+          <MessageCircle size={24} />
+        </ThemeIcon>
+        <Title order={3} size="h4" c="evergreen.8">Belum ada percakapan</Title>
+        <Text c="dimmed" size="sm" ta="center">
+          {role === "sign" ? "Tulis draf di bawah. Hasil deteksi huruf tampil di panel kamera." : "Ketik pesan di bawah untuk mencoba tampilan percakapan."}
+        </Text>
+      </Stack>
+    </Paper>
   );
 }

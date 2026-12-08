@@ -60,10 +60,13 @@ types/                           Tipe TypeScript bersama
 - Inferensi webcam ONNX yang tersedia dijalankan sebagai skrip ML lokal, bukan melalui frontend.
 - Model aktif saat ini mengenali 24 alfabet statis: A-I dan K-Y. J dan Z memerlukan gerakan dan tidak termasuk.
 
-## Palet Tombol
+## Sistem visual
 
-- Primary: `#0F766E`; hover: `#115E59`.
-- Secondary: `#134E4A`; secondary lembut: `#1F625D`.
-- Aksen suara: `#C2410C`; hover: `#9A3412`; aksen terang: `#FDBA74`.
-
-Token dan aturan visual berada di `app/globals.css`.
+- Kanvas terang `#F4F7F3` dengan teks utama `#10231E` dan teks pendamping `#34473F`.
+- Evergreen utama `#005047` dengan hover `#003C36`; sidebar `#062F2A` dan aksen suara `#713000`.
+- Aksen amber `#F4C95D` digunakan sebagai penanda dekoratif, bukan teks kecil di atas latar putih.
+- UI halaman menggunakan komponen Mantine UI melalui `MantineProvider` di `app/layout.tsx`; token visual dan aturan tata letak khusus fitur masih berada di `app/design.css`, `app/chat.css`, dan `app/globals.css`.
+- Form autentikasi, shell dashboard, composer percakapan, pairing, halaman admin, status, pagination, dan kontrol kamera/avatar menggunakan komponen Mantine, sementara komponen kamera dan avatar Three.js tetap dipertahankan.
+- Frontend Docker menyimpan salinan `package-lock.json` di volume `node_modules`; saat container mulai, dependensi diinstal ulang otomatis bila lockfile berubah. Ini mencegah volume Docker lama kehilangan paket UI baru seperti `@mantine/core`.
+- Pasangan teks utama `#10231E` pada kanvas `#F4F7F3` memiliki rasio kontras sekitar 14:1; tombol evergreen `#005047` dan aksen suara `#713000` dengan teks putih melebihi 7:1. Amber hanya digunakan sebagai ornamen/penanda non-teks.
+- Palet disusun agar mencapai sasaran AAA untuk pasangan teks utama dan tombol inti; verifikasi menyeluruh WCAG AAA terhadap setiap teks status, kontrol, konten sampel, serta semua browser/viewport memerlukan audit aksesibilitas halaman secara terpisah.
