@@ -257,6 +257,7 @@ body { background: var(--canvas); color: var(--ink); }
 .admin-verification-grid { width: 100%; align-items: start; }
 .admin-verification-tabs tr.is-selected { background: var(--mantine-color-evergreen-0); }
 .admin-verification-detail { min-width: 0; }
+.admin-table-card { min-width: 0; overflow: hidden; }
 .admin-verification-actions { padding-top: 4px; }
 .admin-gesture-preview { min-height: 180px; background: var(--secondary); }
 .admin-library-actions { justify-content: flex-end; }
@@ -275,8 +276,8 @@ body { background: var(--canvas); color: var(--ink); }
 .admin-log-table { min-width: 0; overflow: hidden; }
 .admin-data-table { --table-border-color: #d6e0da; }
 .admin-data-table thead th {
-  background: var(--mantine-color-evergreen-0);
-  color: #073b34;
+  background: var(--mantine-color-evergreen-8);
+  color: #ffffff;
   font-size: var(--mantine-font-size-sm);
   font-weight: 700;
   white-space: nowrap;

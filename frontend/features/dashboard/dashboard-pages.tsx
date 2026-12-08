@@ -199,28 +199,30 @@ export function AdminDashboard() {
                 <Title order={2} id="pending-samples-title" size="h4">Kiriman gestur menunggu</Title>
                 <Badge color="brick" variant="light">3 baru</Badge>
               </Group>
-              <Table.ScrollContainer minWidth={340}>
-                <Table className="admin-data-table" aria-label="Kiriman gestur yang menunggu verifikasi" highlightOnHover verticalSpacing="sm">
-                  <Table.Thead>
-                    <Table.Tr>
-                      <Table.Th>Usulan arti</Table.Th>
-                      <Table.Th>Waktu</Table.Th>
-                      <Table.Th>Aksi</Table.Th>
-                    </Table.Tr>
-                  </Table.Thead>
-                  <Table.Tbody>
-                    {sampleRows.slice(0, 3).map((item, index) => (
-                      <Table.Tr key={item.phrase}>
-                        <Table.Td>{item.phrase}</Table.Td>
-                        <Table.Td>{["2 jam lalu", "kemarin", "2 hari lalu"][index]}</Table.Td>
-                        <Table.Td>
-                          <Button component={Link} href="/dashboard/admin/samples" color="evergreen" size="xs" variant="light">Tinjau</Button>
-                        </Table.Td>
+              <Paper className="admin-table-card" p={0} radius="lg" withBorder>
+                <Table.ScrollContainer minWidth={340}>
+                  <Table className="admin-data-table" aria-label="Kiriman gestur yang menunggu verifikasi" highlightOnHover verticalSpacing="sm">
+                    <Table.Thead>
+                      <Table.Tr>
+                        <Table.Th>Usulan arti</Table.Th>
+                        <Table.Th>Waktu</Table.Th>
+                        <Table.Th>Aksi</Table.Th>
                       </Table.Tr>
-                    ))}
-                  </Table.Tbody>
-                </Table>
-              </Table.ScrollContainer>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {sampleRows.slice(0, 3).map((item, index) => (
+                        <Table.Tr key={item.phrase}>
+                          <Table.Td>{item.phrase}</Table.Td>
+                          <Table.Td>{["2 jam lalu", "kemarin", "2 hari lalu"][index]}</Table.Td>
+                          <Table.Td>
+                            <Button component={Link} href="/dashboard/admin/samples" color="evergreen" size="xs" variant="light">Tinjau</Button>
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </Table.ScrollContainer>
+              </Paper>
             </Stack>
           </Paper>
         </SimpleGrid>
@@ -322,32 +324,34 @@ export function AdminSamplesPage() {
                 <Tabs.Tab value="rejected" disabled>Ditolak</Tabs.Tab>
               </Tabs.List>
               <Tabs.Panel value="pending" pt="md">
-                <Table.ScrollContainer minWidth={480}>
-                  <Table className="admin-data-table" aria-label="Daftar gestur yang menunggu verifikasi" highlightOnHover verticalSpacing="sm">
-                    <Table.Thead>
-                      <Table.Tr>
-                        <Table.Th>Berkas</Table.Th>
-                        <Table.Th>Usulan arti</Table.Th>
-                        <Table.Th>Pengirim</Table.Th>
-                        <Table.Th>Tanggal</Table.Th>
-                      </Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>
-                      {sampleRows.map((item, index) => (
-                        <Table.Tr className={index === 0 ? "is-selected" : undefined} key={item.phrase}>
-                          <Table.Td>
-                            <ThemeIcon color="evergreen" radius="md" size="lg" variant="light" aria-label={`Pratinjau gestur ${item.phrase}`}>
-                              <Hand size={18} aria-hidden="true" />
-                            </ThemeIcon>
-                          </Table.Td>
-                          <Table.Td><Text size="sm" fw={600}>{item.phrase}</Text></Table.Td>
-                          <Table.Td><Text size="sm">{item.sender}</Text></Table.Td>
-                          <Table.Td><Text size="sm">{item.date}</Text></Table.Td>
+                <Paper className="admin-table-card" p={0} radius="lg" withBorder>
+                  <Table.ScrollContainer minWidth={480}>
+                    <Table className="admin-data-table" aria-label="Daftar gestur yang menunggu verifikasi" highlightOnHover verticalSpacing="sm">
+                      <Table.Thead>
+                        <Table.Tr>
+                          <Table.Th>Berkas</Table.Th>
+                          <Table.Th>Usulan arti</Table.Th>
+                          <Table.Th>Pengirim</Table.Th>
+                          <Table.Th>Tanggal</Table.Th>
                         </Table.Tr>
-                      ))}
-                    </Table.Tbody>
-                  </Table>
-                </Table.ScrollContainer>
+                      </Table.Thead>
+                      <Table.Tbody>
+                        {sampleRows.map((item, index) => (
+                          <Table.Tr className={index === 0 ? "is-selected" : undefined} key={item.phrase}>
+                            <Table.Td>
+                              <ThemeIcon color="evergreen" radius="md" size="lg" variant="light" aria-label={`Pratinjau gestur ${item.phrase}`}>
+                                <Hand size={18} aria-hidden="true" />
+                              </ThemeIcon>
+                            </Table.Td>
+                            <Table.Td><Text size="sm" fw={600}>{item.phrase}</Text></Table.Td>
+                            <Table.Td><Text size="sm">{item.sender}</Text></Table.Td>
+                            <Table.Td><Text size="sm">{item.date}</Text></Table.Td>
+                          </Table.Tr>
+                        ))}
+                      </Table.Tbody>
+                    </Table>
+                  </Table.ScrollContainer>
+                </Paper>
                 <Group justify="center" mt="md">
                   <Pagination total={2} value={1} disabled color="evergreen" />
                 </Group>
