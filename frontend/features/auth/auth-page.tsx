@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Paper, PasswordInput, Radio, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Group, Paper, PasswordInput, Radio, Stack, Text, TextInput, ThemeIcon, Title } from "@mantine/core";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowDown, Hand, MessageCircle } from "lucide-react";
 import { homeByRole, login, register } from "@/services/auth";
 
 type AuthPageProps = {
@@ -18,6 +19,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSending) return;
     const form = event.currentTarget;
     const formData = new FormData(form);
     const field = (name: string) => String(formData.get(name) ?? "");
@@ -36,8 +38,9 @@ export function AuthPage({ mode }: AuthPageProps) {
       router.push(homeByRole[user.role]);
     } catch (error) {
       setFormMessage(error instanceof Error ? error.message : "Permintaan gagal. Coba lagi.");
+    } finally {
+      setIsSending(false);
     }
-    setIsSending(false);
   }
 
   return (
@@ -54,16 +57,36 @@ export function AuthPage({ mode }: AuthPageProps) {
               ? "Percakapan dua arah antara pengguna SIBI dan pengguna Bahasa Indonesia."
               : "Pilih peran sesuai cara Anda berkomunikasi. Akun admin dibuat oleh pengelola sistem."}
           </Text>
-          <Stack className="auth-conversation" aria-label="Contoh percakapan dua arah" gap="md">
-            <Paper className="conversation-turn from-sign" p="sm" radius="md">
-              <Text component="span" size="xs">Dari isyarat</Text>
-              <Text size="sm">Halo, nama saya Adrian.</Text>
-            </Paper>
-            <Paper className="conversation-turn from-voice" p="sm" radius="md">
-              <Text component="span" size="xs">Dari suara</Text>
-              <Text size="sm">Senang bertemu dengan Anda.</Text>
-            </Paper>
-          </Stack>
+          <Paper className="auth-conversation" component="section" aria-label="Contoh percakapan dua arah" p="md" radius="lg" withBorder>
+            <Stack gap="sm">
+              <Group className="auth-conversation-heading" gap="xs">
+                <MessageCircle size={16} aria-hidden="true" />
+                <Text size="sm" fw={700}>Contoh percakapan</Text>
+              </Group>
+              <Paper className="conversation-turn from-sign" p="sm" radius="md">
+                <Group gap="sm" wrap="nowrap" align="flex-start">
+                  <ThemeIcon color="white" variant="light" radius="xl" size="sm" aria-hidden="true"><Hand size={14} /></ThemeIcon>
+                  <Stack gap={2}>
+                    <Text component="span" size="xs" fw={700}>Dari isyarat</Text>
+                    <Text size="sm">Halo, nama saya Adrian.</Text>
+                  </Stack>
+                </Group>
+              </Paper>
+              <Group className="auth-turn-connector" gap="xs" aria-hidden="true">
+                <ArrowDown size={14} />
+                <Text size="xs">Balasan</Text>
+              </Group>
+              <Paper className="conversation-turn from-voice" p="sm" radius="md">
+                <Group gap="sm" wrap="nowrap" align="flex-start">
+                  <ThemeIcon color="white" variant="light" radius="xl" size="sm" aria-hidden="true"><MessageCircle size={14} /></ThemeIcon>
+                  <Stack gap={2}>
+                    <Text component="span" size="xs" fw={700}>Dari suara</Text>
+                    <Text size="sm">Senang bertemu dengan Anda.</Text>
+                  </Stack>
+                </Group>
+              </Paper>
+            </Stack>
+          </Paper>
         </Stack>
       </aside>
 
@@ -111,7 +134,15 @@ export function AuthPage({ mode }: AuthPageProps) {
               </>
             )}
 
-            <Button type="submit" loading={isSending} fullWidth size="md" className="auth-submit">
+            <Button
+              type="submit"
+              loading={isSending}
+              loaderProps={{ color: "white", size: "sm" }}
+              aria-busy={isSending}
+              fullWidth
+              size="md"
+              className="auth-submit"
+            >
               {isLogin ? "Masuk" : "Buat akun"}
             </Button>
           </form>

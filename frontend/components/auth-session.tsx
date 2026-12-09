@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, LogOut } from "lucide-react";
-import { Anchor, Avatar, Button, Group, Menu, Skeleton, Stack, Text } from "@mantine/core";
+import { Anchor, Avatar, Button, Group, Loader, Menu, Skeleton, Stack, Text } from "@mantine/core";
 import { AuthError, getCurrentUser, homeByRole, logout, type User, type UserRole } from "@/services/auth";
 
 const UserContext = createContext<User | null>(null);
@@ -126,7 +126,10 @@ export function UserAccountMenu({ className, dark = false, fullWidth = false }: 
           closeMenuOnClick={false}
           onClick={() => void handleClick()}
         >
-          {pending ? "Sedang keluar..." : "Keluar"}
+          <Group gap="xs" wrap="nowrap">
+            {pending && <Loader aria-hidden="true" color="evergreen" size={14} />}
+            <span>{pending ? "Sedang keluar..." : "Keluar"}</span>
+          </Group>
         </Menu.Item>
         {error && <Text role="status" size="xs" c="red" px="sm" pb="xs">Gagal keluar. Coba lagi.</Text>}
       </Menu.Dropdown>

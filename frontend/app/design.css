@@ -48,7 +48,7 @@ body { background: var(--canvas); color: var(--ink); }
 .auth-form-wrap { width: min(100%, 430px); }
 .auth-form-wrap h1 { color: #073b34; }
 .auth-description, .auth-switch, .password-hint { color: #34473f; }
-.auth-layout .text-field { min-height: 52px; border-color: #52645b; border-radius: 10px; }
+.auth-layout .text-field { min-height: 52px; border-color: var(--mantine-color-gray-4); border-radius: 10px; }
 .auth-layout .text-field::placeholder { color: #43564d; }
 .auth-layout .text-field:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #8c4b00; outline-offset: 3px; }
 .auth-role-card { border-color: #52645b; border-radius: 10px; }
@@ -62,6 +62,15 @@ body { background: var(--canvas); color: var(--ink); }
   --teal-soft: #c7efdf; --teal-pale: #e2f2eb; --text-strong: #10231e; --text-secondary: #34473f;
   --stroke-strong: #52645b; --stroke-weak: #c7d2cb; --fill: #f4f7f3; --placeholder: #43564d;
   background: var(--canvas); color: var(--text-strong);
+}
+.dashboard-layout:not(.is-admin-layout) {
+  --app-shell-navbar-offset: 0px;
+  --app-shell-padding: 0px;
+}
+.dashboard-layout:not(.is-admin-layout) .dashboard-main {
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: 0;
 }
 .dashboard-sidebar, .is-admin-layout .dashboard-sidebar { background: #062f2a; }
 .dashboard-nav-link, .admin-nav-link { min-height: 46px; border-radius: 9px; color: #e2f2eb; }
@@ -113,7 +122,7 @@ body { background: var(--canvas); color: var(--ink); }
 .panel-heading .section-index { border-color: #52645b; color: #233a31; }
 .eyebrow, .panel-status, .field-hint, .admin-count, .table-note { color: #34473f; }
 .field-label, .text-input-panel .field-label { color: #233a31; }
-.text-field, .message-field, .library-search { border-color: #52645b; border-radius: 10px; color: #10231e; }
+.text-field, .message-field, .library-search { border-color: var(--mantine-color-gray-4); border-radius: 10px; color: #10231e; }
 .text-field::placeholder, .message-field::placeholder { color: #43564d; }
 .page-description, .section-description, .sample-panel > p { color: #34473f; }
 .metric-panel > span, .metric-panel > small, .compact-admin-table th, .log-table th { color: #34473f; }
@@ -125,20 +134,26 @@ body { background: var(--canvas); color: var(--ink); }
 .auth-layout :is(input, select, textarea),
 .dashboard-layout :is(input, select, textarea),
 .chat-composer :is(input, select, textarea) {
-  transition: border-color 280ms cubic-bezier(.2, .7, .2, 1), box-shadow 280ms cubic-bezier(.2, .7, .2, 1), background-color 280ms ease !important;
+  transition: border-color 280ms cubic-bezier(.2, .7, .2, 1), background-color 280ms ease !important;
+}
+.auth-layout .mantine-Input-wrapper,
+.dashboard-layout .mantine-Input-wrapper,
+.chat-composer .mantine-Input-wrapper {
+  --input-bd-focus: var(--mantine-color-gray-4);
 }
 .auth-layout :is(input, select, textarea):focus,
 .dashboard-layout :is(input, select, textarea):focus,
 .chat-composer :is(input, select, textarea):focus {
-  border-color: #005047 !important;
+  border-color: var(--mantine-color-gray-4) !important;
   outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 80, 71, .18) !important;
+  box-shadow: none !important;
 }
 .auth-layout :is(input, select, textarea):focus-visible,
 .dashboard-layout :is(input, select, textarea):focus-visible,
 .chat-composer :is(input, select, textarea):focus-visible {
-  outline: 2px solid #005047;
-  outline-offset: 2px;
+  border-color: var(--mantine-color-gray-4) !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 :is(.auth-layout, .dashboard-layout) :is(input, select, textarea):disabled:focus {
   outline: none !important;
@@ -175,14 +190,24 @@ body { background: var(--canvas); color: var(--ink); }
 
 /* Keep native and Mantine fields on the same focus treatment. */
 :is(.auth-layout, .dashboard-layout, .chat-composer) :is(input, select, textarea, .mantine-Input-input):not(:disabled) {
-  border-color: #52645b;
+  border-color: var(--mantine-color-gray-4);
   outline: none;
-  transition: border-color 220ms cubic-bezier(.2, .7, .2, 1), box-shadow 220ms cubic-bezier(.2, .7, .2, 1), background-color 220ms ease;
+  transition: border-color 220ms cubic-bezier(.2, .7, .2, 1), background-color 220ms ease;
 }
 :is(.auth-layout, .dashboard-layout, .chat-composer) :is(input, select, textarea, .mantine-Input-input):not(:disabled):focus {
-  border-color: #005047 !important;
+  border-color: var(--mantine-color-gray-4) !important;
   outline: none !important;
-  box-shadow: 0 0 0 3px rgba(0, 80, 71, .18) !important;
+  box-shadow: none !important;
+}
+:is(.auth-layout, .dashboard-layout, .chat-composer) :is(input, select, textarea, .mantine-Input-input):not(:disabled):focus-visible {
+  border-color: var(--mantine-color-gray-4) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+:is(.auth-layout, .dashboard-layout, .chat-composer) :is(input[placeholder], textarea[placeholder], .mantine-Input-input[placeholder]):not(:disabled):not(:placeholder-shown) {
+  background-color: #e8eee9;
+  border-color: var(--mantine-color-gray-4);
+  border-width: 2px;
 }
 :is(.auth-layout, .dashboard-layout, .chat-composer) :is(input, select, textarea, .mantine-Input-input):disabled:focus {
   outline: none !important;
@@ -200,7 +225,7 @@ body { background: var(--canvas); color: var(--ink); }
 .auth-layout .auth-field { gap: 6px; }
 .auth-layout .field-label { color: #233a31; }
 .auth-layout .password-hint { margin: 0; color: #34473f; }
-.auth-layout .text-field { border-color: #52645b; }
+.auth-layout .text-field { border-color: var(--mantine-color-gray-4); }
 .auth-layout .auth-form .auth-submit { margin-top: 0; }
 .auth-layout .auth-switch { color: #34473f; }
 @media (min-width: 901px) {
@@ -293,6 +318,10 @@ body { background: var(--canvas); color: var(--ink); }
   .admin-export-button { margin-left: 0; }
 }
 
-@media (max-width: 760px) {
-  .is-admin-layout .dashboard-sidebar { transform: none; }
+@media (min-width: 768px) {
+  .admin-summary-page .admin-analytics-grid { grid-auto-rows: minmax(244px, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .is-admin-layout .dashboard-sidebar { position: relative; inset: auto; width: auto; height: auto; min-height: 0; transform: none; }
 }
