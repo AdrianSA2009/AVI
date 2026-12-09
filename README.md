@@ -7,7 +7,7 @@ Monorepo proyek PBLIF3-PD07, Politeknik Negeri Batam. Tujuan jangka panjangnya a
 - `ml/scripts/realtime_test.py` menjalankan kamera lokal dan menampilkan hasil deteksi realtime.
 - Model ONNX tersedia di `ml/exports/fold_1_best.onnx` dan `ml/exports/fold_2_best.onnx`. Model fold tersebut merupakan hasil training yang disediakan terpisah dari aplikasi.
 - Kelas model mencakup 24 huruf statis: A-I dan K-Y. J dan Z tidak termasuk.
-- Frontend masih halaman starter Next.js. Backend FastAPI saat ini baru menyediakan `GET /health`.
+- Backend FastAPI menyediakan `GET /health`, `GET /api/v1/model`, `POST /api/v1/predict`, dan autentikasi di `/api/v1/auth` (daftar, masuk, keluar, profil) dengan PostgreSQL. Sebagian besar isi dashboard frontend masih pratinjau.
 - Input mikrofon, input teks, dan translasi kalimat belum diimplementasikan.
 
 ## Uji Kamera
@@ -39,6 +39,14 @@ Docker Compose menyediakan PostgreSQL, backend FastAPI, dan frontend Next.js unt
 1. Salin `.env.example` menjadi `.env`, lalu isi konfigurasi lokal.
 2. Jalankan `docker compose up --build`.
 3. Frontend tersedia di `http://localhost:3000`; health check backend di `http://localhost:8000/health`.
+
+Akun pengguna isyarat dan pengguna umum dibuat lewat halaman Daftar. Akun admin dibuat dari terminal:
+
+```bash
+docker compose exec backend python -m app.create_admin --name "Admin" --email admin@contoh.com
+```
+
+Buka frontend lewat `http://localhost:3000` (bukan `127.0.0.1`) agar cookie sesi terkirim ke backend. Tes autentikasi terhadap layanan yang berjalan: `python -m pytest backend/tests/test_auth.py`.
 
 Menjalankan layanan Compose belum mengaktifkan deteksi kamera atau fitur translasi. Uji kamera saat ini dijalankan langsung dari skrip ML di komputer lokal.
 

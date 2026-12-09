@@ -8,20 +8,37 @@ const MIXAMO_PREFIX = /^mixamorig[:_]?/i;
  * dan simpan bind pose (rotasi lokal awal) tiap tulang.
  */
 export class Rig {
-  private byName = new Map<string, THREE.Object3D>();
+  private byName = new Map<string, THREE.Object3D[]>();
   private bind = new Map<THREE.Object3D, THREE.Quaternion>();
+  private bindWorld = new Map<THREE.Object3D, THREE.Quaternion>();
 
-  constructor(root: THREE.Object3D, private nameMap: Record<string, string> = {}) {
+  constructor(
+    root: THREE.Object3D,
+    private nameMap: Record<string, string> = {},
+    boneFilter?: ReadonlySet<THREE.Object3D>,
+  ) {
     root.traverse((o) => {
-      if (!(o as THREE.Bone).isBone) return;
-      this.byName.set(o.name, o);
-      this.byName.set(o.name.replace(MIXAMO_PREFIX, ""), o);
+      if (boneFilter ? !boneFilter.has(o) : !(o as THREE.Bone).isBone) return;
+      this.add(o.name, o);
+      const normalizedName = o.name.replace(MIXAMO_PREFIX, "");
+      if (normalizedName !== o.name) this.add(normalizedName, o);
       this.bind.set(o, o.quaternion.clone());
+      this.bindWorld.set(o, o.getWorldQuaternion(new THREE.Quaternion()));
     });
   }
 
+  private add(name: string, bone: THREE.Object3D) {
+    const bones = this.byName.get(name) ?? [];
+    if (!bones.includes(bone)) bones.push(bone);
+    this.byName.set(name, bones);
+  }
+
   get(name: string): THREE.Object3D | undefined {
-    return this.byName.get(this.nameMap[name] ?? name);
+    return this.getAll(name)[0];
+  }
+
+  getAll(name: string): THREE.Object3D[] {
+    return this.byName.get(this.nameMap[name] ?? name) ?? [];
   }
 
   has(name: string): boolean {
@@ -29,9 +46,14 @@ export class Rig {
   }
 
   /** Rotasi lokal tulang pada pose bawaan model (jangan dimutasi). */
-  bindQuat(name: string): THREE.Quaternion | undefined {
-    const bone = this.get(name);
+  bindQuat(name: string, target?: THREE.Object3D): THREE.Quaternion | undefined {
+    const bone = target ?? this.get(name);
     return bone ? this.bind.get(bone) : undefined;
+  }
+
+  bindWorldQuat(name: string, target?: THREE.Object3D): THREE.Quaternion | undefined {
+    const bone = target ?? this.get(name);
+    return bone ? this.bindWorld.get(bone) : undefined;
   }
 }
 

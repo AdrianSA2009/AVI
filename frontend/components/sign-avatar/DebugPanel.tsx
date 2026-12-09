@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, Text, Title } from "@mantine/core";
 import { useMemo, useState } from "react";
 import * as THREE from "three";
 import { DEBUG_GROUPS, type Rig } from "./rig";
@@ -157,7 +158,7 @@ export function DebugPanel({ rig, library, restKey, onSavePose }: Props) {
   return (
     <aside className="sa-debug" aria-label="Panel debug pose">
       <style>{CSS}</style>
-      <h3>Mode debug pose</h3>
+      <Title order={3}>Mode debug pose</Title>
 
       <label htmlFor="sa-load">Muat pose dari library</label>
       <select id="sa-load" value="" onChange={(e) => e.target.value && loadPose(e.target.value)}>
@@ -183,14 +184,14 @@ export function DebugPanel({ rig, library, restKey, onSavePose }: Props) {
       />
 
       <div>
-        <button onClick={save}>Simpan ke library</button>
-        <button onClick={copy}>Salin JSON pose</button>
-        <button className="sa-ghost" onClick={download}>
+        <Button onClick={save}>Simpan ke library</Button>
+        <Button onClick={copy}>Salin JSON pose</Button>
+        <Button className="sa-ghost" onClick={download}>
           Unduh semua JSON
-        </button>
-        <button className="sa-ghost" onClick={resetAll}>
+        </Button>
+        <Button className="sa-ghost" onClick={resetAll}>
           Reset slider
-        </button>
+        </Button>
       </div>
       {status && <div className="sa-status" role="status">{status}</div>}
 
@@ -200,7 +201,7 @@ export function DebugPanel({ rig, library, restKey, onSavePose }: Props) {
       </details>
 
       {groups.length === 0 && (
-        <p>Tidak ada tulang yang cocok di model. Isi prop boneNameMap (nama JSON → nama node).</p>
+        <Text>Tidak ada tulang yang cocok di model. Isi prop boneNameMap (nama JSON → nama node).</Text>
       )}
 
       {groups.map((g, i) => (
@@ -212,9 +213,9 @@ export function DebugPanel({ rig, library, restKey, onSavePose }: Props) {
               <div className="sa-bone" key={name}>
                 <div className="sa-bone-head">
                   <span>{name}</span>
-                  <button className="sa-ghost" onClick={() => resetBone(name)}>
+                  <Button className="sa-ghost" onClick={() => resetBone(name)}>
                     reset
-                  </button>
+                  </Button>
                 </div>
                 {AXES.map((ax, axis) => (
                   <div className="sa-row" key={ax}>

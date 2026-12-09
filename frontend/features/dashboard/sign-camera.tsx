@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Badge, Box, Button, Group, Paper, Text } from "@mantine/core";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 const FRAME_INTERVAL_MS = 400;
@@ -89,27 +90,27 @@ export function SignCamera() {
   const best = predictions.reduce<Prediction | null>((current, item) => !current || item.confidence > current.confidence ? item : current, null);
 
   return (
-    <div className="sign-camera">
-      <div className="camera-stage-topline">
-        <span><i className={`status-dot ${running ? "" : "is-pending"}`} /> {status}</span>
-        <span className="detection-badge">{best ? `${best.label} · ${Math.round(best.confidence * 100)}%` : "MENUNGGU GESTUR"}</span>
-      </div>
+    <Box className="sign-camera">
+      <Group className="camera-stage-topline" justify="space-between" gap="xs" wrap="wrap">
+        <Badge color={running ? "teal" : "gray"} variant="light" size="sm">{status}</Badge>
+        <Badge className="detection-badge" color={best ? "green" : "gray"} variant="filled" size="sm">{best ? `${best.label} · ${Math.round(best.confidence * 100)}%` : "MENUNGGU GESTUR"}</Badge>
+      </Group>
       <video ref={videoRef} className={`sign-camera-video${running ? " is-active" : ""}`} muted playsInline aria-label="Pratinjau kamera SIBI" />
       {!running && (
-        <div className="sign-camera-placeholder" aria-hidden="true">
-          <span className="gesture-frame-label">AREA DETEKSI</span>
-          <span className="gesture-frame-mark">+</span>
-          <span className="sign-camera-prompt">Aktifkan kamera untuk mulai deteksi</span>
-        </div>
+        <Box className="sign-camera-placeholder" aria-hidden="true">
+          <Text component="span" className="gesture-frame-label" size="xs" fw={700}>AREA DETEKSI</Text>
+          <Text component="span" className="gesture-frame-mark" size="xl" fw={700}>+</Text>
+          <Text component="span" className="sign-camera-prompt" size="sm">Aktifkan kamera untuk mulai deteksi</Text>
+        </Box>
       )}
       <canvas ref={canvasRef} hidden />
-      {error && <p className="sign-camera-error" role="alert">{error}</p>}
-      <div className="camera-stage-bottomline">
-        <span aria-live="polite">{best ? `Huruf terdeteksi: ${best.label}` : "Deteksi pose alfabet statis A–Z"}</span>
-        <button className="stage-control" type="button" onClick={() => { setError(""); setPredictions([]); setRunning((value) => !value); }}>
+      {error && <Paper className="sign-camera-error" role="alert" p="sm" radius="sm">{error}</Paper>}
+      <Group className="camera-stage-bottomline" justify="space-between" align="center" gap="sm" wrap="wrap">
+        <Text component="span" size="sm" aria-live="polite">{best ? `Huruf terdeteksi: ${best.label}` : "Deteksi pose alfabet statis A–Z"}</Text>
+        <Button size="sm" variant={running ? "outline" : "filled"} color={running ? "red" : "teal"} type="button" onClick={() => { setError(""); setPredictions([]); setRunning((value) => !value); }}>
           {running ? "Matikan kamera" : "Mulai kamera"}
-        </button>
-      </div>
-    </div>
+        </Button>
+      </Group>
+    </Box>
   );
 }

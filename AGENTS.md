@@ -5,7 +5,7 @@
 - The long-term goal is two-way translation between SIBI and Indonesian.
 - The current working capability is local webcam detection of 24 static alphabet classes (A-I and K-Y); J and Z are excluded. Do not describe this as sentence translation or a complete translator.
 - Webcam inference is a standalone ML script. Do not add web integration unless the task explicitly asks for it.
-- The Next.js page is starter UI, and the FastAPI app currently exposes only a health endpoint.
+- The FastAPI app exposes health, model, predict and authentication endpoints (PostgreSQL users, HttpOnly cookie session, roles `sign`, `general`, `admin`). Most dashboard content in the Next.js app is still preview data.
 
 ## Project Layout
 

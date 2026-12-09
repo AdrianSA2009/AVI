@@ -1,0 +1,42 @@
+.chat-page { min-width: 0; }
+.chat-layout { width: 100%; margin: 0; }
+.chat-column, .chat-side { min-width: 0; }
+.chat-session { border-color: var(--line); background: var(--surface); }
+.chat-session-info { min-width: 0; }
+.chat-session-info h2, .chat-session-info p { margin: 0; }
+.chat-session-info p { color: var(--text-secondary); }
+.chat-log { height: clamp(360px, 52vh, 560px); min-height: 360px; overflow: hidden; background: var(--surface); }
+.chat-scroll { height: 100%; }
+.chat-list { display: flex; min-height: 100%; flex-direction: column; gap: 12px; margin: 0; padding: 8px; list-style: none; }
+.chat-system { max-width: min(100%, 620px); align-self: center; border-color: var(--line); background: var(--fill); }
+.chat-message { width: fit-content; max-width: min(82%, 560px); align-self: flex-start; border-color: transparent; background: var(--primary); }
+.chat-message.is-voice { background: var(--accent); }
+.chat-message.is-own { align-self: flex-end; }
+.chat-message.is-failed { border-color: var(--accent); background: var(--surface); }
+.chat-typing { width: fit-content; align-self: flex-start; border-color: var(--line); background: var(--surface); }
+.chat-empty { width: min(100%, 36ch); margin: auto; border-style: dashed; text-align: center; }
+.chat-preview-controls .mantine-Accordion-item { border-color: var(--line); background: var(--surface); }
+.chat-composer { border-color: var(--line); background: var(--surface); }
+.chat-composer-fields { min-width: 0; }
+.chat-composer-fields > :first-child { min-width: min(100%, 220px); flex: 1; }
+.chat-side { min-width: 0; }
+.chat-side > section, .chat-side > .mantine-Paper-root { min-width: 0; }
+.chat-side .camera-stage { min-height: 300px; aspect-ratio: auto; border-radius: var(--radius-card); }
+.chat-side .sign-camera-placeholder { width: 108px; }
+.chat-side .avatar-model-stage { min-height: 260px; }
+.chat-preview-note { margin: 0; color: var(--text-secondary); line-height: 1.5; }
+.pairing-card { width: min(100%, 520px); margin: 32px auto; border-color: var(--line); background: var(--surface); }
+.pairing-code { border-color: var(--line); background: var(--fill); }
+.pairing-form { text-align: left; }
+.pairing-people { margin: 0; padding: 0; list-style: none; text-align: left; }
+
+@media (max-width: 600px) {
+  .chat-session { padding: 12px; }
+  .chat-log { height: 380px; min-height: 320px; }
+  .chat-list { padding: 4px; }
+  .chat-message { max-width: 92%; }
+  .chat-empty { padding: 20px; }
+  .chat-composer-fields > :first-child { min-width: 100%; }
+  .chat-side .avatar-model-stage { min-height: 220px; }
+  .pairing-card { margin-top: 12px; padding: 16px; }
+}

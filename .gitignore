@@ -18,6 +18,11 @@ ml_models/*.pt
 uploads/
 *.log
 
+docs/
+.claude/
+reports/
+research_notes/
+
 ml/runs/
 ml/weights/*.pt
 ml/weights/*.onnx

@@ -1,6 +1,17 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, BookOpen, LayoutDashboard, List, type LucideIcon } from "lucide-react";
+import {
+  AppShell as MantineAppShell,
+  Group,
+  NavLink,
+  Button,
+  Text,
+} from "@mantine/core";
+import { AuthGuard, UserAccountMenu } from "@/components/auth-session";
+import { DashboardSkeleton } from "@/components/dashboard-skeleton";
 
 type DashboardRole = "sign" | "general" | "admin";
 type AdminLink = { href: string; label: string; icon: LucideIcon };
@@ -42,56 +53,85 @@ export function AppShell({
   const details = roleDetails[role];
   const isAdmin = role === "admin";
 
-  return (
-    <div className={`dashboard-layout${isAdmin ? " is-admin-layout" : ""}`}>
+  // The same frame is used while the session is checked, with placeholders instead of the page.
+  const frame = (content: ReactNode) => (
+    <MantineAppShell
+      className={`dashboard-layout${isAdmin ? " is-admin-layout" : ""}`}
+      navbar={isAdmin ? { width: 240, breakpoint: "sm" } : undefined}
+      header={!isAdmin ? { height: 72 } : undefined}
+      padding={0}
+    >
       {isAdmin && (
-        <aside className="dashboard-sidebar">
+        <MantineAppShell.Navbar className="dashboard-sidebar" p="md">
           <Link className="brand admin-sidebar-brand" href="/dashboard/admin" aria-label="Translasi SIBI, dashboard admin">
             <span className="dashboard-brand-mark" aria-hidden="true"><i /><i /></span>
             <span className="brand-copy">
-              <strong>Translasi SIBI</strong>
+              <Text className="admin-brand-name" component="span" size="sm" fw={700}>Translasi SIBI</Text>
             </span>
           </Link>
           <nav className="admin-nav" aria-label="Navigasi administrator">
             {details.links.map((item) => (
-              <Link
+              <NavLink
                 aria-current={active === item.href ? "page" : undefined}
-                className={`admin-nav-link${active === item.href ? " is-active" : ""}`}
+                active={active === item.href}
+                className="admin-nav-link"
+                color="evergreen"
+                component={Link}
                 href={item.href}
                 key={item.href}
-              >
-                <item.icon className="admin-nav-icon" aria-hidden="true" />
-                {item.label}
-              </Link>
+                label={item.label}
+                leftSection={<item.icon className="admin-nav-icon" aria-hidden="true" />}
+              />
             ))}
           </nav>
-          <div className="admin-sidebar-account">
-            <div><span className="admin-account-avatar">A</span><span>Admin</span></div>
-            <Link href="/login"><span aria-hidden="true">↪</span> Keluar</Link>
-          </div>
-        </aside>
+          <Group className="admin-sidebar-account" mt="auto">
+            <UserAccountMenu className="admin-account-menu" dark fullWidth />
+          </Group>
+        </MantineAppShell.Navbar>
       )}
-      <div className="dashboard-main">
-        {!isAdmin && (
-          <header className="dashboard-topbar">
+      {!isAdmin && (
+        <MantineAppShell.Header className="dashboard-topbar">
+          <Group className="dashboard-topbar-inner" justify="space-between" wrap="nowrap" gap="md">
             <Link className="brand dashboard-brand" href={role === "sign" ? "/dashboard/sign-language" : "/dashboard/general"} aria-label="Translasi SIBI, dashboard">
               <span className="dashboard-brand-mark" aria-hidden="true"><i /><i /></span>
               <span className="brand-copy">
                 <strong>Translasi SIBI</strong>
               </span>
             </Link>
-            <div className="dashboard-header-actions">
-              {details.action && active !== details.action.href && <Link className="header-action" href={details.action.href}>{details.action.label}</Link>}
-              {role === "sign" && active === details.action?.href && <Link className="header-back-link" href="/dashboard/sign-language"><ArrowLeft aria-hidden="true" /> Kembali ke dashboard</Link>}
-              <div className="dashboard-user">
-                <span className="dashboard-avatar" aria-hidden="true">N</span>
-                <span className="dashboard-user-name">Nama Pengguna</span>
-              </div>
-            </div>
-          </header>
-        )}
-        <main className="dashboard-content">{children}</main>
-      </div>
-    </div>
+            <Group className="dashboard-topbar-actions" gap="md" wrap="nowrap" justify="flex-end">
+              {details.action && active !== details.action.href && (
+                <Button
+                  className="dashboard-action-button"
+                  component={Link}
+                  href={details.action.href}
+                  color="#005047"
+                  variant="filled"
+                  radius="md"
+                  size="sm"
+                >
+                  <span className="dashboard-action-full">{details.action.label}</span>
+                  <span className="dashboard-action-compact">Gestur baru</span>
+                </Button>
+              )}
+              {role === "sign" && active === details.action?.href && (
+                <Button variant="subtle" color="#005047" radius="md" size="sm" component={Link} href="/dashboard/sign-language" leftSection={<ArrowLeft size={16} />}>
+                  Kembali ke dashboard
+                </Button>
+              )}
+              <UserAccountMenu className="dashboard-account-menu" />
+            </Group>
+          </Group>
+        </MantineAppShell.Header>
+      )}
+      <MantineAppShell.Main className="dashboard-main">
+        <main className="dashboard-content">{content}</main>
+      </MantineAppShell.Main>
+    </MantineAppShell>
+  );
+
+  return (
+    <AuthGuard role={role} fallback={frame(<DashboardSkeleton variant={isAdmin ? "admin" : "chat"} />)}>
+      {frame(children)}
+    </AuthGuard>
   );
 }

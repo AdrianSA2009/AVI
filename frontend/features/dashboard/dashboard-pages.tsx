@@ -1,86 +1,38 @@
+"use client";
+
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { AudioLines, Camera, Hand, Mic, Play, Upload, Volume2 } from "lucide-react";
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  FileInput,
+  Grid,
+  Group,
+  Pagination,
+  Paper,
+  Progress,
+  RingProgress,
+  Select,
+  SimpleGrid,
+  Stack,
+  Table,
+  Tabs,
+  Text,
+  Textarea,
+  TextInput,
+  ThemeIcon,
+  Title,
+} from "@mantine/core";
+import { Camera, Download, Hand, Search, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { SignCamera } from "@/features/dashboard/sign-camera";
-import { AvatarTextPlayer } from "@/features/dashboard/avatar-text-player";
-
-function DashboardHeading({ eyebrow, title, description }: {
-  eyebrow: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <header className="dashboard-page-heading">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
-        <p className="page-description">{description}</p>
-      </div>
-    </header>
-  );
-}
-
-function PanelHeading({ label, title, status }: {
-  label: string;
-  title: string;
-  status?: string;
-}) {
-  return (
-    <div className="panel-heading">
-      <div>
-        <p className="eyebrow">{label}</p>
-        <h2>{title}</h2>
-      </div>
-      {status && <span className="panel-status">{status}</span>}
-    </div>
-  );
-}
+import { ConversationScreen } from "@/features/dashboard/conversation-screen";
 
 export function SignLanguageDashboard() {
   return (
     <AppShell role="sign" active="/dashboard/sign-language">
-      <div className="dashboard-page">
-        <DashboardHeading
-          eyebrow="DASHBOARD PENGGUNA ISYARAT"
-          title="Ruang translasi"
-          description="Terjemahkan gestur SIBI dan ikuti percakapan dari satu ruang."
-        />
-
-        <div className="sign-workspace">
-          <div className="sign-main-column">
-            <section className="sign-camera-section" aria-labelledby="sign-camera-title">
-              <div className="camera-stage">
-                <SignCamera />
-              </div>
-            </section>
-              <section className="translation-result" aria-labelledby="sign-output-title">
-                <p className="eyebrow">HASIL TERJEMAHAN</p>
-                <p className="result-context">Teks Bahasa Indonesia akan muncul setelah gestur diproses.</p>
-                <h2 id="sign-output-title">Belum ada hasil</h2>
-                <div className="result-actions"><button type="button" disabled>Salin teks</button><button type="button" disabled>Hapus</button></div>
-              </section>
-            </div>
-
-          <aside className="conversation-rail">
-            <section className="partner-section" id="avatar" aria-labelledby="partner-title">
-              <PanelHeading label="DARI LAWAN BICARA" title="Lawan bicara" />
-              <div id="partner-title" aria-label="Avatar penerjemah alfabet">
-                <AvatarTextPlayer />
-              </div>
-            </section>
-            <section className="conversation-history" aria-labelledby="sign-history-title">
-              <PanelHeading label="PERCAKAPAN" title="Riwayat percakapan" />
-              <p id="sign-history-title">Belum ada percakapan.</p>
-            </section>
-          </aside>
-        </div>
-
-        <section className="sample-strip" id="sample" aria-labelledby="sample-title">
-          <div><p className="eyebrow">KONTRIBUSI DATA</p><h2 id="sample-title">Bantu menyempurnakan gestur SIBI</h2></div>
-          <button className="secondary-button" type="button" disabled>Lampirkan foto atau rekaman</button>
-          <Link className="inline-link" href="/dashboard/sign-language/sample">Buka halaman kirim sampel</Link>
-        </section>
-      </div>
+      <ConversationScreen role="sign" />
     </AppShell>
   );
 }
@@ -88,45 +40,7 @@ export function SignLanguageDashboard() {
 export function GeneralDashboard() {
   return (
     <AppShell role="general" active="/dashboard/general">
-      <div className="dashboard-page general-page">
-        <div className="general-page-toolbar">
-          <h1>Bicara atau ketik</h1>
-          <div className="mode-switch" role="tablist" aria-label="Mode input">
-            <button className="is-active" type="button" role="tab" aria-selected="true" disabled>Suara</button>
-            <button type="button" role="tab" aria-selected="false" disabled>Teks</button>
-          </div>
-        </div>
-        <div className="general-screen-grid">
-          <div className="general-conversation-input">
-            <section className="voice-capture" aria-label="Input suara">
-              <div className="voice-capture-topline"><span><i className="status-dot is-pending" /> Mikrofon belum tersedia</span></div>
-              <div className="voice-capture-center"><AudioLines aria-hidden="true" /><button type="button" disabled aria-label="Mikrofon belum tersedia"><Mic aria-hidden="true" /></button><AudioLines aria-hidden="true" /></div>
-              <button className="voice-stop-button" type="button" disabled>Matikan mikrofon</button>
-            </section>
-            <section className="transcription-section" aria-labelledby="transcription-title">
-              <div className="transcription-label"><label htmlFor="transcription-text" id="transcription-title">Hasil transkripsi, bisa diedit</label></div>
-              <textarea className="text-field transcription-field" id="transcription-text" value="Selamat siang, ada yang bisa dibantu?" readOnly />
-              <div className="transcription-actions"><button className="primary-button" type="button" disabled>Tampilkan dalam isyarat</button><button className="text-button" type="button" disabled>Hapus</button></div>
-            </section>
-            <section className="received-message" aria-labelledby="received-message-title">
-              <div><span>Dari pengguna isyarat</span></div>
-              <h2 id="received-message-title">Saya makan</h2>
-              <div><button className="outline-icon-button" type="button" disabled><Volume2 aria-hidden="true" /> Putar suara</button><span>Suara otomatis: tidak tersedia</span></div>
-            </section>
-          </div>
-          <aside className="general-response" aria-label="Respons isyarat dan percakapan">
-            <section className="sign-visualization" aria-labelledby="visualization-title">
-              <h2 id="visualization-title">Avatar isyarat SIBI</h2>
-              <AvatarTextPlayer />
-            </section>
-            <section className="general-history" aria-labelledby="general-history-title">
-              <h2 id="general-history-title">Riwayat percakapan</h2>
-              <div className="history-message from-sign"><span>Dari isyarat</span><p>Halo, nama saya Adrian.</p></div>
-              <div className="history-message from-voice"><span>Dari suara</span><p>Senang bertemu dengan Anda.</p></div>
-            </section>
-          </aside>
-        </div>
-      </div>
+      <ConversationScreen role="general" />
     </AppShell>
   );
 }
@@ -171,59 +85,148 @@ const activityRows = [
   { time: "10.31", user: "Nama A", direction: "Isyarat ke teks", input: "gestur", result: "“A”", confidence: "0,97", latency: "360 ms", status: "Berhasil" },
 ];
 
-function AdminTitle({ title, control }: { title: string; control?: React.ReactNode }) {
+function AdminTitle({ title, control }: { title: string; control?: ReactNode }) {
   return (
-    <header className="admin-titlebar">
-      <h1>{title}</h1>
-      {control && <div className="admin-title-actions">{control}</div>}
-    </header>
+    <Box component="header" className="admin-page-title">
+      <Group justify="space-between" align="center" gap="md" wrap="wrap">
+        <Title order={1} size="h2" c="evergreen.8">{title}</Title>
+        {control}
+      </Group>
+    </Box>
   );
 }
 
 export function AdminDashboard() {
   return (
     <AppShell role="admin" active="/dashboard/admin">
-      <div className="admin-screen admin-summary-screen">
+      <Stack className="admin-page admin-summary-page" gap="lg">
         <AdminTitle
           title="Ringkasan penggunaan"
-          control={<select className="admin-period" aria-label="Periode ringkasan" disabled defaultValue="7"> <option value="7">7 hari terakhir</option></select>}
+          control={
+            <Select
+              aria-label="Periode ringkasan"
+              className="admin-period-control"
+              data={[{ value: "7", label: "7 hari terakhir" }]}
+              defaultValue="7"
+            />
+          }
         />
-        <section className="summary-metrics" aria-label="Metrik penggunaan contoh">
-          {usageMetrics.map((metric) => <article className="summary-metric" key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong></article>)}
-        </section>
-        <div className="summary-chart-grid">
-          <section className="summary-section" aria-labelledby="daily-chart-title">
-            <h2 id="daily-chart-title">Frekuensi translasi per hari</h2>
-            <svg className="daily-chart" viewBox="0 0 520 190" role="img" aria-label="Grafik contoh frekuensi translasi selama tujuh hari">
-              <g className="chart-grid-lines"><path d="M0 30H520M0 80H520M0 130H520M0 180H520" /></g>
-              <path className="daily-chart-line" d="M36 142L112 114L188 88L264 103L340 62L416 124L492 40" />
-              <g className="daily-chart-points"><circle cx="36" cy="142" r="5"/><circle cx="112" cy="114" r="5"/><circle cx="188" cy="88" r="5"/><circle cx="264" cy="103" r="5"/><circle cx="340" cy="62" r="5"/><circle cx="416" cy="124" r="5"/><circle cx="492" cy="40" r="5"/></g>
-            </svg>
-            <div className="chart-day-labels">{dailyUsage.map((item) => <div key={item.day}><span>{item.day}</span><strong>{item.value}</strong></div>)}</div>
-          </section>
-          <section className="summary-section direction-chart-section" aria-labelledby="direction-chart-title">
-            <h2 id="direction-chart-title">Aktivitas menurut arah translasi</h2>
-            <div className="direction-bars">
-              <div className="direction-bar-item"><strong>744</strong><span className="direction-bar is-teal"/><small>Isyarat ke teks</small></div>
-              <div className="direction-bar-item"><strong>540</strong><span className="direction-bar is-orange"/><small>Suara ke isyarat</small></div>
-            </div>
-          </section>
-          <section className="summary-section demographic-section" aria-labelledby="demographic-title">
-            <h2 id="demographic-title">Demografi pengguna</h2>
-            <div className="demographic-chart-row">
-              <div className="demographic-donut" role="img" aria-label="Contoh demografi: 34 pengguna isyarat, 52 pengguna umum" />
-              <div className="demographic-legend"><p><i className="legend-dot is-teal"/>Pengguna isyarat: <strong>34</strong></p><p><i className="legend-dot is-orange"/>Pengguna umum: <strong>52</strong></p><small>86 pengguna aktif</small></div>
-            </div>
-          </section>
-          <section className="summary-section pending-samples-section" aria-labelledby="pending-samples-title">
-            <h2 id="pending-samples-title">Kiriman gestur menunggu</h2>
-            <table className="compact-admin-table">
-              <thead><tr><th>Usulan arti</th><th>Waktu</th><th>Aksi</th></tr></thead>
-              <tbody>{sampleRows.slice(0, 3).map((item) => <tr key={item.phrase}><td>{item.phrase}</td><td>{item.date === "28/09" ? "2 jam lalu" : item.date === "27/09" ? "kemarin" : "2 hari lalu"}</td><td><Link className="review-link" href="/dashboard/admin/samples">Tinjau</Link></td></tr>)}</tbody>
-            </table>
-          </section>
-        </div>
-      </div>
+        <SimpleGrid className="admin-metrics" cols={{ base: 2, sm: 4 }} spacing="sm">
+          {usageMetrics.map((metric) => (
+            <Paper className="admin-metric" key={metric.label} p="md" radius="md" withBorder>
+              <Text c="dimmed" size="sm">{metric.label}</Text>
+              <Title order={2} size="h3" c="evergreen.8">{metric.value}</Title>
+            </Paper>
+          ))}
+        </SimpleGrid>
+        <SimpleGrid className="admin-analytics-grid" cols={{ base: 1, md: 2 }} spacing="lg">
+          <Paper className="admin-analytics-card" component="section" aria-labelledby="daily-chart-title" p="md" radius="lg" withBorder>
+            <Stack gap="md">
+              <Title order={2} id="daily-chart-title" size="h4">Frekuensi translasi per hari</Title>
+              <Stack gap="sm" aria-label="Frekuensi contoh translasi selama tujuh hari">
+                {dailyUsage.map((item) => (
+                  <Group className="daily-usage-row" key={item.day} gap="sm" wrap="nowrap">
+                    <Text className="daily-usage-day" size="sm">{item.day}</Text>
+                    <Progress
+                      aria-label={`${item.day}: ${item.value} translasi`}
+                      className="daily-usage-progress"
+                      color="evergreen"
+                      radius="xl"
+                      size="md"
+                      value={(Number(item.value) / 235) * 100}
+                    />
+                    <Text className="daily-usage-value" size="sm" fw={600}>{item.value}</Text>
+                  </Group>
+                ))}
+              </Stack>
+            </Stack>
+          </Paper>
+          <Paper className="admin-analytics-card" component="section" aria-labelledby="direction-chart-title" p="md" radius="lg" withBorder>
+            <Stack gap="md">
+              <Title order={2} id="direction-chart-title" size="h4">Aktivitas menurut arah translasi</Title>
+              <Stack gap="lg">
+                {[
+                  { label: "Isyarat ke teks", value: 744, color: "evergreen" },
+                  { label: "Suara ke isyarat", value: 540, color: "brick" },
+                ].map((item) => (
+                  <Stack key={item.label} gap="xs">
+                    <Group justify="space-between" gap="sm">
+                      <Text size="sm" fw={500}>{item.label}</Text>
+                      <Text size="sm" fw={700}>{item.value}</Text>
+                    </Group>
+                    <Progress color={item.color} radius="xl" size="lg" value={(item.value / 1284) * 100} />
+                  </Stack>
+                ))}
+              </Stack>
+            </Stack>
+          </Paper>
+          <Paper className="admin-analytics-card" component="section" aria-labelledby="demographic-title" p="md" radius="lg" withBorder>
+            <Stack gap="md">
+              <Title order={2} id="demographic-title" size="h4">Demografi pengguna</Title>
+              <Group className="admin-demographic-row" gap="lg" wrap="wrap">
+                <RingProgress
+                  aria-label="Demografi pengguna: 34 pengguna isyarat dan 52 pengguna umum"
+                  size={136}
+                  thickness={18}
+                  roundCaps
+                  sections={[
+                    { value: (34 / 86) * 100, color: "evergreen.6" },
+                    { value: (52 / 86) * 100, color: "brick.7" },
+                  ]}
+                  label={
+                    <Stack align="center" gap={0}>
+                      <Text fw={700} size="lg">86</Text>
+                      <Text c="dimmed" size="xs">aktif</Text>
+                    </Stack>
+                  }
+                />
+                <Stack className="admin-demographic-legend" gap="sm">
+                  <Group gap="xs">
+                    <ThemeIcon color="evergreen" radius="xl" size="xs" aria-hidden="true" />
+                    <Text size="sm">Pengguna isyarat: <Text component="span" fw={700}>34</Text></Text>
+                  </Group>
+                  <Group gap="xs">
+                    <ThemeIcon color="brick" radius="xl" size="xs" aria-hidden="true" />
+                    <Text size="sm">Pengguna umum: <Text component="span" fw={700}>52</Text></Text>
+                  </Group>
+                </Stack>
+              </Group>
+            </Stack>
+          </Paper>
+          <Paper className="admin-analytics-card" component="section" aria-labelledby="pending-samples-title" p="md" radius="lg" withBorder>
+            <Stack gap="md">
+              <Group justify="space-between" align="center">
+                <Title order={2} id="pending-samples-title" size="h4">Kiriman gestur menunggu</Title>
+                <Badge color="brick" variant="light">3 baru</Badge>
+              </Group>
+              <Paper className="admin-table-card" p={0} radius="lg" withBorder>
+                <Table.ScrollContainer minWidth={340}>
+                  <Table className="admin-data-table" aria-label="Kiriman gestur yang menunggu verifikasi" highlightOnHover verticalSpacing="sm">
+                    <Table.Thead>
+                      <Table.Tr>
+                        <Table.Th>Usulan arti</Table.Th>
+                        <Table.Th>Waktu</Table.Th>
+                        <Table.Th>Aksi</Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {sampleRows.slice(0, 3).map((item, index) => (
+                        <Table.Tr key={item.phrase}>
+                          <Table.Td>{item.phrase}</Table.Td>
+                          <Table.Td>{["2 jam lalu", "kemarin", "2 hari lalu"][index]}</Table.Td>
+                          <Table.Td>
+                            <Button component={Link} href="/dashboard/admin/samples" color="evergreen" size="xs" variant="light">Tinjau</Button>
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </Table.ScrollContainer>
+              </Paper>
+            </Stack>
+          </Paper>
+        </SimpleGrid>
+      </Stack>
     </AppShell>
   );
 }
@@ -231,31 +234,78 @@ export function AdminDashboard() {
 export function SignGestureSubmission() {
   return (
     <AppShell role="sign" active="/dashboard/sign-language/sample">
-      <div className="dashboard-page sign-upload-page">
-        <div className="sign-upload-grid">
-          <section className="sign-upload-main" aria-labelledby="upload-title">
-            <div className="sign-upload-title"><h1 id="upload-title">Kirim gestur baru</h1></div>
-            <p className="upload-intro">Lampirkan foto atau rekaman gestur yang belum dikenali. Admin akan memeriksanya sebelum masuk ke pustaka.</p>
-            <div className="upload-preview"><Hand aria-hidden="true" /><span>Pratinjau foto atau rekaman</span></div>
-            <div className="upload-actions"><button className="outline-icon-button" type="button" disabled><Upload aria-hidden="true" /> Unggah berkas</button><button className="outline-icon-button" type="button" disabled><Camera aria-hidden="true" /> Ambil dari kamera</button></div>
-            <label className="field-label" htmlFor="gesture-meaning">Arti gestur</label>
-            <input className="text-field" id="gesture-meaning" placeholder="Contoh: terima kasih" disabled />
-            <label className="field-label" htmlFor="gesture-category">Kategori</label>
-            <select className="text-field" id="gesture-category" disabled defaultValue=""><option value="">Pilih kategori</option></select>
-            <label className="field-label" htmlFor="gesture-description">Catatan untuk admin (opsional)</label>
-            <textarea className="text-field upload-description" id="gesture-description" placeholder="Deskripsi posisi tangan" disabled />
-            <div className="upload-submit-actions"><button className="primary-button" type="button" disabled>Kirim ke admin</button><Link className="text-button" href="/dashboard/sign-language">Batal</Link></div>
-          </section>
-          <aside className="my-submissions" aria-labelledby="my-submissions-title">
-            <h2 id="my-submissions-title">Kiriman saya</h2>
-            <div className="my-submissions-head"><span>Berkas</span><span>Arti</span><span>Status</span></div>
-            <div className="my-submission-row"><span className="gesture-thumb"><Hand aria-hidden="true" /></span><span>terima kasih</span><span className="submission-status is-pending">Menunggu</span></div>
-            <div className="my-submission-row"><span className="gesture-thumb"><Hand aria-hidden="true" /></span><span>tolong</span><span className="submission-status is-approved">Disetujui</span></div>
-            <div className="my-submission-row"><span className="gesture-thumb"><Hand aria-hidden="true" /></span><span>maaf</span><span className="submission-status is-rejected">Ditolak</span></div>
-            <div className="rejection-note"><span>Alasan penolakan untuk “maaf”</span><p>Gerakan tangan kurang jelas di rekaman. Kirim ulang dengan cahaya lebih terang.</p></div>
-          </aside>
-        </div>
-      </div>
+      <Stack className="dashboard-page sign-upload-page" gap="lg">
+        <Grid className="sign-upload-grid" gap="lg" align="start">
+          <Grid.Col span={{ base: 12, lg: 8 }}>
+            <Stack className="sign-upload-main" component="section" aria-labelledby="upload-title" gap="md">
+              <Group className="sign-upload-title" justify="space-between" align="center">
+                <Title order={1} size="h2" id="upload-title">Kirim gestur baru</Title>
+                <Badge color="orange" variant="light" size="md">Pratinjau</Badge>
+              </Group>
+              <Text className="upload-intro" size="md">Lampirkan foto atau rekaman gestur yang belum dikenali. Admin akan memeriksanya sebelum masuk ke pustaka.</Text>
+              <Alert color="orange" variant="light" title="Form ini masih berupa pratinjau">
+                Berkas dan kiriman contoh di halaman ini belum disimpan ke server.
+              </Alert>
+              <Paper className="upload-preview" p="lg" radius="md" withBorder>
+                <Stack align="center" gap="sm">
+                  <ThemeIcon size={56} radius="xl" color="evergreen" variant="light" aria-hidden="true"><Hand size={26} /></ThemeIcon>
+                  <Text c="white" fw={600} size="md">Foto atau rekaman gestur</Text>
+                  <Text c="teal.0" size="sm" ta="center">Gunakan berkas yang jelas dan memiliki pencahayaan cukup.</Text>
+                </Stack>
+              </Paper>
+              <FileInput
+                label="Pilih berkas"
+                placeholder="Foto atau video gestur"
+                leftSection={<Upload size={16} aria-hidden="true" />}
+                accept="image/*,video/*"
+                disabled
+                size="md"
+              />
+              <Group className="upload-actions" gap="sm">
+                <Button variant="outline" size="md" type="button" disabled leftSection={<Camera size={16} aria-hidden="true" />}>Ambil dari kamera</Button>
+              </Group>
+              <TextInput id="gesture-meaning" label="Arti gestur" placeholder="Contoh: terima kasih" disabled size="md" />
+              <Select id="gesture-category" label="Kategori" placeholder="Pilih kategori" data={[]} disabled size="md" />
+              <Textarea id="gesture-description" label="Catatan untuk admin (opsional)" placeholder="Deskripsi posisi tangan" disabled minRows={3} maxRows={3} size="md" />
+              <Group className="upload-submit-actions" justify="flex-end">
+                <Button component={Link} variant="default" size="md" href="/dashboard/sign-language">Batal</Button>
+                <Button type="button" disabled size="md">Kirim ke admin</Button>
+              </Group>
+            </Stack>
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, lg: 4 }}>
+            <Paper className="my-submissions" component="aside" aria-labelledby="my-submissions-title" p="md" radius="md" withBorder>
+              <Stack gap="sm">
+                <Title order={2} size="h4" c="#073b34" id="my-submissions-title">Kiriman saya</Title>
+                <Group className="my-submission-row" justify="space-between" wrap="nowrap">
+                  <Group gap="sm" wrap="nowrap">
+                    <ThemeIcon className="gesture-thumb" color="evergreen" variant="light" radius="md"><Hand size={18} aria-hidden="true" /></ThemeIcon>
+                    <Text size="sm">terima kasih</Text>
+                  </Group>
+                  <Badge color="orange" variant="light" size="sm">Menunggu</Badge>
+                </Group>
+                <Group className="my-submission-row" justify="space-between" wrap="nowrap">
+                  <Group gap="sm" wrap="nowrap">
+                    <ThemeIcon className="gesture-thumb" color="evergreen" variant="light" radius="md"><Hand size={18} aria-hidden="true" /></ThemeIcon>
+                    <Text size="sm">tolong</Text>
+                  </Group>
+                  <Badge color="evergreen" variant="light" size="sm">Disetujui</Badge>
+                </Group>
+                <Group className="my-submission-row" justify="space-between" wrap="nowrap">
+                  <Group gap="sm" wrap="nowrap">
+                    <ThemeIcon className="gesture-thumb" color="red" variant="light" radius="md"><Hand size={18} aria-hidden="true" /></ThemeIcon>
+                    <Text size="sm">maaf</Text>
+                  </Group>
+                  <Badge color="red" variant="light" size="sm">Ditolak</Badge>
+                </Group>
+                <Alert color="red" variant="light" title="Alasan penolakan: “maaf”">
+                  Gerakan tangan kurang jelas di rekaman. Kirim ulang dengan cahaya lebih terang.
+                </Alert>
+              </Stack>
+            </Paper>
+          </Grid.Col>
+        </Grid>
+      </Stack>
     </AppShell>
   );
 }
@@ -263,28 +313,92 @@ export function SignGestureSubmission() {
 export function AdminSamplesPage() {
   return (
     <AppShell role="admin" active="/dashboard/admin/samples">
-      <div className="admin-screen verification-screen">
+      <Stack className="admin-page admin-verification-page" gap="lg">
         <AdminTitle title="Verifikasi gestur" />
-        <div className="verification-workspace">
-          <section className="verification-queue" aria-label="Daftar sampel contoh">
-            <div className="verification-tabs" role="tablist" aria-label="Status sampel">
-              <button type="button" role="tab" aria-selected="true" disabled>Menunggu (7)</button><button type="button" role="tab" aria-selected="false" disabled>Disetujui</button><button type="button" role="tab" aria-selected="false" disabled>Ditolak</button>
-            </div>
-            <div className="verification-list-head"><span>Berkas</span><span>Usulan arti</span><span>Pengirim</span><span>Tanggal</span></div>
-            <div className="verification-list">{sampleRows.map((item, index) => <button className={`verification-row${index === 0 ? " is-selected" : ""}`} type="button" disabled key={item.phrase}><span className="gesture-thumb"><Hand aria-hidden="true" /></span><span>{item.phrase}</span><span>{item.sender}</span><span>{item.date}</span></button>)}</div>
-            <div className="pagination-controls"><button type="button" disabled>‹</button><button className="is-current" type="button" disabled>1</button><button type="button" disabled>2</button><button type="button" disabled>›</button></div>
-          </section>
-          <section className="verification-detail" aria-labelledby="verification-detail-title">
-            <div className="detail-title-row"><h2 id="verification-detail-title">Detail kiriman</h2></div>
-            <div className="gesture-preview"><Hand aria-hidden="true" /><small>Foto atau rekaman gestur</small></div>
-            <label className="field-label" htmlFor="sample-meaning">Arti gestur</label><input className="text-field" id="sample-meaning" value="terima kasih" readOnly />
-            <label className="field-label" htmlFor="sample-category">Kategori</label><select className="text-field" id="sample-category" disabled defaultValue="kosakata"><option value="kosakata">Kosakata</option></select>
-            <label className="field-label" htmlFor="sample-sender-note">Catatan pengirim</label><textarea className="text-field verification-note" id="sample-sender-note" value="Tangan kanan menyentuh dagu, lalu bergerak ke depan." readOnly />
-            <label className="field-label" htmlFor="sample-rejection-reason">Alasan bila ditolak</label><textarea className="text-field verification-rejection" id="sample-rejection-reason" placeholder="Wajib diisi bila kiriman ditolak" disabled />
-            <div className="verification-actions"><button className="primary-button" type="button" disabled>Setujui dan tambah ke pustaka</button><button className="reject-button" type="button" disabled>Tolak</button></div>
-          </section>
-        </div>
-      </div>
+        <SimpleGrid className="admin-verification-grid" cols={{ base: 1, lg: 2 }} spacing="lg">
+          <Paper component="section" aria-label="Daftar sampel contoh" p="md" radius="lg" withBorder>
+            <Tabs className="admin-verification-tabs" defaultValue="pending" color="evergreen">
+              <Tabs.List grow>
+                <Tabs.Tab value="pending">Menunggu (7)</Tabs.Tab>
+                <Tabs.Tab value="approved" disabled>Disetujui</Tabs.Tab>
+                <Tabs.Tab value="rejected" disabled>Ditolak</Tabs.Tab>
+              </Tabs.List>
+              <Tabs.Panel value="pending" pt="md">
+                <Paper className="admin-table-card" p={0} radius="lg" withBorder>
+                  <Table.ScrollContainer minWidth={480}>
+                    <Table className="admin-data-table" aria-label="Daftar gestur yang menunggu verifikasi" highlightOnHover verticalSpacing="sm">
+                      <Table.Thead>
+                        <Table.Tr>
+                          <Table.Th>Berkas</Table.Th>
+                          <Table.Th>Usulan arti</Table.Th>
+                          <Table.Th>Pengirim</Table.Th>
+                          <Table.Th>Tanggal</Table.Th>
+                        </Table.Tr>
+                      </Table.Thead>
+                      <Table.Tbody>
+                        {sampleRows.map((item, index) => (
+                          <Table.Tr className={index === 0 ? "is-selected" : undefined} key={item.phrase}>
+                            <Table.Td>
+                              <ThemeIcon color="evergreen" radius="md" size="lg" variant="light" aria-label={`Pratinjau gestur ${item.phrase}`}>
+                                <Hand size={18} aria-hidden="true" />
+                              </ThemeIcon>
+                            </Table.Td>
+                            <Table.Td><Text size="sm" fw={600}>{item.phrase}</Text></Table.Td>
+                            <Table.Td><Text size="sm">{item.sender}</Text></Table.Td>
+                            <Table.Td><Text size="sm">{item.date}</Text></Table.Td>
+                          </Table.Tr>
+                        ))}
+                      </Table.Tbody>
+                    </Table>
+                  </Table.ScrollContainer>
+                </Paper>
+                <Group justify="center" mt="md">
+                  <Pagination total={2} value={1} disabled color="evergreen" />
+                </Group>
+              </Tabs.Panel>
+            </Tabs>
+          </Paper>
+          <Paper component="section" className="admin-verification-detail" aria-labelledby="verification-detail-title" p="md" radius="lg" withBorder>
+            <Stack gap="md">
+              <Title order={2} id="verification-detail-title" size="h4">Detail kiriman</Title>
+              <Paper className="admin-gesture-preview" p="xl" radius="md" withBorder>
+                <Stack align="center" gap="sm">
+                  <ThemeIcon color="evergreen" radius="xl" size={52} variant="light" aria-hidden="true"><Hand size={24} /></ThemeIcon>
+                  <Text c="dimmed" size="sm">Foto atau rekaman gestur</Text>
+                </Stack>
+              </Paper>
+              <TextInput id="sample-meaning" label="Arti gestur" value="terima kasih" readOnly />
+              <Select
+                id="sample-category"
+                label="Kategori"
+                data={[{ value: "kosakata", label: "Kosakata" }]}
+                defaultValue="kosakata"
+                disabled
+              />
+              <Textarea
+                id="sample-sender-note"
+                label="Catatan pengirim"
+                value="Tangan kanan menyentuh dagu, lalu bergerak ke depan."
+                readOnly
+                minRows={2}
+                maxRows={3}
+              />
+              <Textarea
+                id="sample-rejection-reason"
+                label="Alasan bila ditolak"
+                placeholder="Wajib diisi bila kiriman ditolak"
+                disabled
+                minRows={2}
+                maxRows={3}
+              />
+              <Group className="admin-verification-actions" justify="flex-end" gap="sm" wrap="wrap">
+                <Button type="button" color="evergreen" disabled>Setujui dan tambah ke pustaka</Button>
+                <Button type="button" color="brick" variant="outline" disabled>Tolak</Button>
+              </Group>
+            </Stack>
+          </Paper>
+        </SimpleGrid>
+      </Stack>
     </AppShell>
   );
 }
@@ -292,13 +406,68 @@ export function AdminSamplesPage() {
 export function AdminLibraryPage() {
   return (
     <AppShell role="admin" active="/dashboard/admin/library">
-      <div className="admin-screen library-screen">
-        <AdminTitle title="Pustaka gestur" control={<div className="library-title-control"><input className="library-search" aria-label="Cari gestur" placeholder="⌕  Cari gestur" disabled /><button className="primary-button library-add-button" type="button" disabled>＋ Tambah gestur</button></div>} />
-        <div className="library-tabs" role="tablist" aria-label="Kategori gestur"><button type="button" role="tab" aria-selected="true" disabled>Alfabet</button><button type="button" role="tab" aria-selected="false" disabled>Angka</button><button type="button" role="tab" aria-selected="false" disabled>Kosakata</button><button type="button" role="tab" aria-selected="false" disabled>Media avatar</button></div>
-        <section className="library-grid" aria-label="Gestur contoh">{libraryItems.map((item) => <article className="library-item" key={item.letter}><div className="library-letter">{item.letter}</div><h2>Huruf {item.letter}</h2><p>{item.samples} sampel</p><div><button type="button" disabled>Ubah</button><button type="button" disabled>Hapus</button></div></article>)}</section>
-        <div className="pagination-controls library-pagination"><button type="button" disabled>‹</button><button className="is-current" type="button" disabled>1</button><button type="button" disabled>2</button><button type="button" disabled>›</button></div>
-        <section className="library-editor" aria-labelledby="library-editor-title"><h2 id="library-editor-title">Tambah atau ubah gestur</h2><div className="library-editor-fields"><label>Label<input className="text-field" placeholder="Contoh: A" disabled /></label><label>Kategori<select className="text-field" disabled defaultValue="alfabet"><option value="alfabet">Alfabet</option></select></label><label>Media avatar atau video<input className="text-field" type="text" placeholder="Pilih berkas" disabled /></label></div><div className="library-editor-actions"><button className="primary-button" type="button" disabled>Simpan</button><button className="text-button" type="button" disabled>Batal</button></div></section>
-      </div>
+      <Stack className="admin-page admin-library-page" gap="lg">
+        <AdminTitle
+          title="Pustaka gestur"
+          control={
+            <Group className="admin-library-actions" gap="sm" wrap="wrap">
+              <TextInput aria-label="Cari gestur" placeholder="Cari gestur" leftSection={<Search size={16} aria-hidden="true" />} disabled />
+              <Button type="button" color="evergreen" leftSection={<Upload size={16} aria-hidden="true" />} disabled>Tambah gestur</Button>
+              <Badge color="brick" variant="light">Pratinjau</Badge>
+            </Group>
+          }
+        />
+        <Tabs className="admin-library-tabs" defaultValue="alphabet" color="evergreen">
+          <Tabs.List>
+            <Tabs.Tab value="alphabet">Alfabet</Tabs.Tab>
+            <Tabs.Tab value="numbers" disabled>Angka</Tabs.Tab>
+            <Tabs.Tab value="vocabulary" disabled>Kosakata</Tabs.Tab>
+            <Tabs.Tab value="avatar-media" disabled>Media avatar</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="alphabet" pt="md">
+            <SimpleGrid className="admin-library-grid" cols={{ base: 2, sm: 3, lg: 4 }} spacing="md">
+              {libraryItems.map((item) => (
+                <Paper className="admin-library-card" component="article" key={item.letter} p="sm" radius="md" withBorder>
+                  <ThemeIcon className="admin-library-letter" color="evergreen" radius="md" size={72} variant="light" aria-label={`Huruf ${item.letter}`}>
+                    <Text size="xl" fw={700}>{item.letter}</Text>
+                  </ThemeIcon>
+                  <Stack className="admin-library-card-copy" gap={4}>
+                    <Title order={2} size="h5">Huruf {item.letter}</Title>
+                    <Text c="dimmed" size="sm">{item.samples} sampel</Text>
+                  </Stack>
+                  <Group className="admin-library-card-actions" gap="xs">
+                    <Button type="button" color="evergreen" size="xs" variant="light" disabled>Ubah</Button>
+                    <Button type="button" color="brick" size="xs" variant="subtle" disabled>Hapus</Button>
+                  </Group>
+                </Paper>
+              ))}
+            </SimpleGrid>
+            <Group justify="center" mt="lg">
+              <Pagination total={2} value={1} disabled color="evergreen" />
+            </Group>
+          </Tabs.Panel>
+        </Tabs>
+        <Paper className="admin-library-editor" component="section" aria-labelledby="library-editor-title" p="md" radius="lg" withBorder>
+          <Stack gap="md">
+            <Title order={2} id="library-editor-title" size="h4">Tambah atau ubah gestur</Title>
+            <SimpleGrid className="admin-library-fields" cols={{ base: 1, md: 3 }} spacing="md">
+              <TextInput label="Label" placeholder="Contoh: A" disabled />
+              <Select label="Kategori" placeholder="Pilih kategori" data={[]} disabled />
+              <FileInput
+                label="Media avatar atau video"
+                placeholder="Pilih berkas"
+                leftSection={<Upload size={16} aria-hidden="true" />}
+                accept="image/*,video/*"
+                disabled
+              />
+            </SimpleGrid>
+            <Group className="admin-library-editor-actions" justify="flex-end">
+              <Button type="button" color="evergreen" disabled>Simpan</Button>
+              <Button type="button" variant="default" disabled>Batal</Button>
+            </Group>
+          </Stack>
+        </Paper>
+      </Stack>
     </AppShell>
   );
 }
@@ -306,13 +475,75 @@ export function AdminLibraryPage() {
 export function AdminLogsPage() {
   return (
     <AppShell role="admin" active="/dashboard/admin/logs">
-      <div className="admin-screen logs-screen">
+      <Stack className="admin-page admin-logs-page" gap="lg">
         <AdminTitle title="Log translasi" />
-        <section className="log-metrics" aria-label="Metrik log contoh"><article><span>FPS rata-rata</span><strong>18</strong></article><article><span>Latensi rata-rata</span><strong>420 ms</strong></article><article><span>Akurasi deteksi</span><strong>91%</strong></article><article><span>Galat WebSocket</span><strong>0,8%</strong></article></section>
-        <div className="log-filters"><label><span className="visually-hidden">Tanggal</span><select disabled defaultValue=""> <option value="">Tanggal</option></select></label><label><span className="visually-hidden">Arah</span><select disabled defaultValue=""> <option value="">Arah</option></select></label><label><span className="visually-hidden">Status</span><select disabled defaultValue=""><option value="">Status</option></select></label><button className="export-button" type="button" disabled>⇩ Ekspor CSV</button></div>
-        <div className="log-table-wrap"><table className="log-table"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Arah</th><th>Masukan</th><th>Hasil</th><th>Keyakinan</th><th>Latensi</th><th>Status</th></tr></thead><tbody>{activityRows.map((item, index) => <tr key={`${item.time}-${item.user}`}><td>{item.time}</td><td>{item.user}</td><td><span className={`direction-dot ${index % 2 ? "is-orange" : "is-teal"}`} />{item.direction}</td><td>{item.input}</td><td>{item.result}</td><td>{item.confidence}</td><td>{item.latency}</td><td><span className={`log-status${item.status === "Berhasil" ? " is-success" : " is-error"}`}>{item.status}</span></td></tr>)}</tbody></table></div>
-        <div className="pagination-controls log-pagination"><button type="button" disabled>‹</button><button className="is-current" type="button" disabled>1</button><button type="button" disabled>2</button><button type="button" disabled>›</button></div>
-      </div>
+        <SimpleGrid className="admin-metrics" cols={{ base: 2, sm: 4 }} spacing="sm">
+          {[
+            { label: "FPS rata-rata", value: "18" },
+            { label: "Latensi rata-rata", value: "420 ms" },
+            { label: "Akurasi deteksi", value: "91%" },
+            { label: "Galat WebSocket", value: "0,8%" },
+          ].map((metric) => (
+            <Paper className="log-metric" key={metric.label} p="md" radius="md" withBorder>
+              <Text c="dimmed" size="sm">{metric.label}</Text>
+              <Title order={2} size="h3" c="evergreen.8">{metric.value}</Title>
+            </Paper>
+          ))}
+        </SimpleGrid>
+        <Paper className="admin-log-filters" component="section" aria-label="Filter log translasi" p="md" radius="lg" withBorder>
+          <Group align="flex-end" gap="sm" wrap="wrap">
+            <Select aria-label="Tanggal" placeholder="Tanggal" data={[{ value: "7", label: "7 hari terakhir" }]} disabled />
+            <Select aria-label="Arah" placeholder="Arah" data={[{ value: "sign", label: "Isyarat ke teks" }, { value: "voice", label: "Suara ke isyarat" }]} disabled />
+            <Select aria-label="Status" placeholder="Status" data={[{ value: "success", label: "Berhasil" }, { value: "error", label: "Tidak dikenali" }]} disabled />
+            <Button className="admin-export-button" type="button" color="evergreen" variant="outline" leftSection={<Download size={16} aria-hidden="true" />} disabled>
+              Ekspor CSV
+            </Button>
+          </Group>
+        </Paper>
+        <Paper className="admin-log-table" p={0} radius="lg" withBorder>
+          <Table.ScrollContainer minWidth={940}>
+            <Table className="admin-data-table" aria-label="Log translasi contoh" highlightOnHover verticalSpacing="sm">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Waktu</Table.Th>
+                  <Table.Th>Pengguna</Table.Th>
+                  <Table.Th>Arah</Table.Th>
+                  <Table.Th>Masukan</Table.Th>
+                  <Table.Th>Hasil</Table.Th>
+                  <Table.Th>Keyakinan</Table.Th>
+                  <Table.Th>Latensi</Table.Th>
+                  <Table.Th>Status</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {activityRows.map((item) => (
+                  <Table.Tr key={`${item.time}-${item.user}`}>
+                    <Table.Td>{item.time}</Table.Td>
+                    <Table.Td>{item.user}</Table.Td>
+                    <Table.Td>
+                      <Badge color={item.direction.startsWith("Isyarat") ? "evergreen" : "brick"} variant="light">
+                        {item.direction}
+                      </Badge>
+                    </Table.Td>
+                    <Table.Td>{item.input}</Table.Td>
+                    <Table.Td>{item.result}</Table.Td>
+                    <Table.Td>{item.confidence}</Table.Td>
+                    <Table.Td>{item.latency}</Table.Td>
+                    <Table.Td>
+                      <Badge color={item.status === "Berhasil" ? "evergreen" : "brick"} variant="light">
+                        {item.status}
+                      </Badge>
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        </Paper>
+        <Group justify="center">
+          <Pagination total={2} value={1} disabled color="evergreen" />
+        </Group>
+      </Stack>
     </AppShell>
   );
 }

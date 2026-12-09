@@ -1,0 +1,76 @@
+.loading-state {
+  width: 100%;
+  padding: 24px;
+  text-align: center;
+}
+.loading-state-lines { width: min(100%, 280px); }
+.loading-state-lines .is-short { width: 78%; }
+.loading-state-lines .is-medium { width: 90%; }
+.loading-state .mantine-Skeleton-root[data-visible]::before { background: #f4f7f3; }
+.loading-state .mantine-Skeleton-root[data-visible]::after { background: #c7d2cb; }
+.loading-state.is-dark .mantine-Skeleton-root[data-visible]::before { background: #073b34; }
+.loading-state.is-dark .mantine-Skeleton-root[data-visible]::after { background: #75c9b0; }
+
+.page-skeleton { width: min(100%, 1240px); margin: 0 auto; padding: 32px 16px; }
+.skeleton-title { width: min(60%, 320px); }
+.skeleton-card { min-width: 0; background: #fff; }
+.skeleton-block { min-height: 220px; }
+.skeleton-block.is-tall { min-height: 360px; }
+.skeleton-line.is-short { width: 60%; }
+.dashboard-skeleton .mantine-Skeleton-root[data-visible]::before,
+.page-skeleton .mantine-Skeleton-root[data-visible]::before { background: #f4f7f3; }
+.dashboard-skeleton .mantine-Skeleton-root[data-visible]::after,
+.page-skeleton .mantine-Skeleton-root[data-visible]::after { background: #c7d2cb; }
+
+.state-page { display: grid; min-height: 100vh; place-items: center; padding: 16px; background: #f4f7f3; }
+.state-card { display: grid; width: min(100%, 440px); justify-items: center; gap: 14px; padding: 40px 24px; border: 1px solid #c7d2cb; border-radius: 16px; background: #fff; text-align: center; }
+.state-icon { display: grid; width: 84px; height: 84px; place-items: center; border-radius: 50%; background: #fbe2de; color: #8c2f24; font-size: 34px; font-weight: 700; }
+.state-card h1 { margin: 0; color: #10231e; font-size: 22px; font-weight: 650; }
+.state-card p { margin: 0; color: #34473f; font-size: 14px; line-height: 1.5; }
+.state-card .state-message { color: #8c2f24; }
+.state-action { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 20px; border: 0; border-radius: 8px; color: #fff; background: #005047; font-size: 14px; font-weight: 650; cursor: pointer; }
+.state-action:hover { background: #003c36; }
+.state-action.is-retry { background: #8c2f24; }
+.state-action.is-retry:hover { background: #74261e; }
+
+.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 28px; background: #062f2a; animation: splash-out 0.3s ease-out 1.8s forwards; }
+
+.chat-skeleton { display: grid; min-height: calc(100vh - 180px); grid-template-columns: minmax(0, 1fr) 360px; }
+.chat-skeleton-column { min-width: 0; padding-right: 24px; }
+.chat-skeleton .is-message { width: min(100%, 260px); }
+.chat-skeleton .is-reply { width: min(100%, 300px); align-self: flex-end; }
+.chat-skeleton .is-long { width: min(100%, 300px); }
+.chat-skeleton .is-composer { margin-top: auto; }
+.chat-skeleton-panel { min-width: 0; padding-left: 20px; border-left: 1px solid #c7d2cb; }
+.chat-skeleton .is-label { width: 140px; }
+.chat-skeleton .is-wide { width: 200px; }
+
+.admin-skeleton { width: 100%; }
+.admin-skeleton .is-title { width: min(100%, 260px); }
+.admin-skeleton-rows { background: #fff; }
+
+.user-skeleton { width: 32px; height: 32px; flex: none; border-radius: 50%; }
+.user-skeleton[data-visible]::before { background: #f4f7f3; }
+.user-skeleton[data-visible]::after { background: #a9e4d1; }
+
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+
+@media (max-width: 1100px) {
+  .chat-skeleton { display: flex; flex-direction: column; gap: 14px; }
+  .chat-skeleton-column { display: contents; }
+  .chat-skeleton .is-composer { order: 2; margin-top: 0; }
+  .chat-skeleton-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); order: 1; margin-top: auto; padding: 0; border: 0; }
+  .chat-skeleton .is-label { display: none; }
+}
+@media (max-width: 900px) {
+  .page-skeleton-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .chat-skeleton-panel { display: none; }
+  .chat-skeleton .is-composer { margin-top: auto; }
+  .admin-skeleton { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mantine-Skeleton-root[data-animate]::after { animation: none; }
+  .splash { animation-duration: 0.01ms; }
+}
