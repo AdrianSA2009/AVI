@@ -320,6 +320,10 @@ body { background: var(--canvas); color: var(--ink); }
 
 @media (min-width: 768px) {
   .admin-summary-page .admin-analytics-grid { grid-auto-rows: minmax(244px, 1fr); }
+  .admin-summary-page .admin-analytics-content { height: 100%; }
+  .admin-summary-page .admin-daily-rows,
+  .admin-summary-page .admin-direction-rows { flex: 1; justify-content: space-evenly; }
+  .admin-summary-page .admin-demographic-row { flex: 1; align-items: center; }
 }
 
 @media (max-width: 767px) {

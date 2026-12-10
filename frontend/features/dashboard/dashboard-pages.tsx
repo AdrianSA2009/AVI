@@ -121,9 +121,9 @@ export function AdminDashboard() {
         </SimpleGrid>
         <SimpleGrid className="admin-analytics-grid" cols={{ base: 1, md: 2 }} spacing="lg">
           <Paper className="admin-analytics-card" component="section" aria-labelledby="daily-chart-title" p="md" radius="lg" withBorder>
-            <Stack gap="md">
+            <Stack className="admin-analytics-content" gap="md">
               <Title order={2} id="daily-chart-title" size="h4">Frekuensi translasi per hari</Title>
-              <Stack gap="sm" aria-label="Frekuensi contoh translasi selama tujuh hari">
+              <Stack className="admin-daily-rows" gap="sm" aria-label="Frekuensi contoh translasi selama tujuh hari">
                 {dailyUsage.map((item) => (
                   <Group className="daily-usage-row" key={item.day} gap="sm" wrap="nowrap">
                     <Text className="daily-usage-day" size="sm">{item.day}</Text>
@@ -142,9 +142,9 @@ export function AdminDashboard() {
             </Stack>
           </Paper>
           <Paper className="admin-analytics-card" component="section" aria-labelledby="direction-chart-title" p="md" radius="lg" withBorder>
-            <Stack gap="md">
+            <Stack className="admin-analytics-content" gap="md">
               <Title order={2} id="direction-chart-title" size="h4">Aktivitas menurut arah translasi</Title>
-              <Stack gap="lg">
+              <Stack className="admin-direction-rows" gap="lg">
                 {[
                   { label: "Isyarat ke teks", value: 744, color: "evergreen" },
                   { label: "Suara ke isyarat", value: 540, color: "brick" },
@@ -161,7 +161,7 @@ export function AdminDashboard() {
             </Stack>
           </Paper>
           <Paper className="admin-analytics-card" component="section" aria-labelledby="demographic-title" p="md" radius="lg" withBorder>
-            <Stack gap="md">
+            <Stack className="admin-analytics-content" gap="md">
               <Title order={2} id="demographic-title" size="h4">Demografi pengguna</Title>
               <Group className="admin-demographic-row" gap="lg" wrap="wrap">
                 <RingProgress
