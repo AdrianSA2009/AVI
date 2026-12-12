@@ -1,42 +1,62 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
 import SignAvatar, { type SignAvatarHandle } from "@/components/sign-avatar";
 import { UNSUPPORTED_FINGERSPELLING_LETTERS } from "@/components/sign-avatar/fbx-fingerspelling";
 import { PROCEDURAL_HAND_URL } from "@/components/sign-avatar/procedural-hand/build-hand";
 import { PROCEDURAL_HAND_POSES } from "@/components/sign-avatar/procedural-hand/poses";
+import { prepareSpelling } from "./spelling";
 
-export function AvatarTextPlayer() {
+export type AvatarRequest = { id: number; text: string; interrupt?: boolean };
+
+export function AvatarTextPlayer({ request = null }: { request?: AvatarRequest | null }) {
   const api = useRef<SignAvatarHandle>(null);
+  const queue = useRef<string[]>([]);
+  const draining = useRef(false);
   const [text, setText] = useState("SIBI");
   const [status, setStatus] = useState("");
-  const play = async () => {
-    const value = text;
-    const normalized = value.toUpperCase();
-    if (!/^[a-zA-Z ]{1,60}$/.test(value) || !normalized.trim()) {
-      setStatus("Masukkan huruf A-Z dan spasi saja.");
-      return;
-    }
-    const unsupported = UNSUPPORTED_FINGERSPELLING_LETTERS.filter((letter) => normalized.includes(letter));
-    if (unsupported.length) {
-      setStatus(`Huruf ${unsupported.join(", ")} membutuhkan gerakan khusus dan belum tersedia pada model.`);
-      return;
-    }
 
+  // `skipUnsupported` is for chat messages: a message with J or Z is still spelled, minus those letters.
+  const play = async (value: string, skipUnsupported = false) => {
+    const prepared = prepareSpelling(value, UNSUPPORTED_FINGERSPELLING_LETTERS, { skipUnsupported });
+    if (prepared.error) {
+      setStatus(prepared.error);
+      return;
+    }
     if (!api.current) {
       setStatus("Avatar belum selesai dimuat.");
       return;
     }
-
-    setStatus(`Sedang mengeja "${normalized.trim()}" dengan pose alfabet...`);
-    const completed = await api.current.playSequence([...normalized.replace(/\s/g, "")], {
+    const note = prepared.notes.length ? ` ${prepared.notes.join(" ")}` : "";
+    setStatus(`Sedang mengeja "${prepared.text}" dengan pose alfabet...${note}`);
+    const completed = await api.current.playSequence([...prepared.text.replace(/\s/g, "")], {
       fingerspellFallback: false,
       gapMs: 500,
       returnToRest: false,
     });
-    setStatus(completed ? `Selesai mengeja "${normalized.trim()}".` : "Pemutaran pose dihentikan.");
+    setStatus(completed ? `Selesai mengeja "${prepared.text}".${note}` : "Pemutaran pose dihentikan.");
   };
+
+  // Messages play one after another; an explicit request (`interrupt`) replaces whatever is playing.
+  const drain = async () => {
+    if (draining.current) return;
+    draining.current = true;
+    while (queue.current.length) await play(queue.current.shift() as string, true);
+    draining.current = false;
+  };
+
+  useEffect(() => {
+    if (!request) return;
+    if (request.interrupt) {
+      queue.current = [];
+      api.current?.stop();
+    }
+    queue.current.push(request.text);
+    void drain();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new request should trigger playback
+  }, [request]);
+
   return (
     <Stack className="avatar-text-player" gap="sm">
       <Paper className="avatar-model-stage" p={0} radius="md">
@@ -55,8 +75,8 @@ export function AvatarTextPlayer() {
       </Paper>
       <TextInput label="Teks untuk dieja dengan bahasa isyarat" id="avatar-spelling-text" value={text} maxLength={60} onChange={(event) => setText(event.currentTarget.value)} size="md" />
       <Group className="avatar-playback-actions">
-        <Button type="button" size="md" color="evergreen" onClick={() => void play()}>Eja teks</Button>
-        <Button variant="outline" color="teal" size="md" type="button" onClick={() => { api.current?.stop(); setStatus("Pemutaran dihentikan."); }}>Berhenti</Button>
+        <Button type="button" size="md" color="evergreen" onClick={() => void play(text)}>Eja teks</Button>
+        <Button variant="outline" color="teal" size="md" type="button" onClick={() => { queue.current = []; api.current?.stop(); setStatus("Pemutaran dihentikan."); }}>Berhenti</Button>
       </Group>
       <Text className="avatar-data-notice" size="sm">Teks dieja huruf demi huruf dengan pose alfabet eksperimental, bukan diterjemahkan maknanya. J dan Z yang memerlukan gerakan khusus belum didukung. Kamera tidak mengendalikan avatar.</Text>
       {status && <Text className="avatar-playback-status" size="sm" role="status">{status}</Text>}

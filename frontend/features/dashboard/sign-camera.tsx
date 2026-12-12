@@ -2,15 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Badge, Box, Button, Group, Paper, Text } from "@mantine/core";
+import { createRecognizer } from "./recognition";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 const FRAME_INTERVAL_MS = 400;
 type Prediction = { label: string; confidence: number };
 
-export function SignCamera() {
+export function SignCamera({ onRecognized }: { onRecognized?: (label: string) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const busyRef = useRef(false);
+  const recognizerRef = useRef(createRecognizer());
+  const onRecognizedRef = useRef(onRecognized);
+  useEffect(() => {
+    onRecognizedRef.current = onRecognized;
+  });
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("Kamera belum terhubung");
@@ -21,6 +27,7 @@ export function SignCamera() {
     let stream: MediaStream | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let active = true;
+    recognizerRef.current.reset();
 
     const predict = async () => {
       if (!active) return;
@@ -39,14 +46,20 @@ export function SignCamera() {
         if (!blob) throw new Error("Gagal mengambil frame kamera");
         const form = new FormData();
         form.append("image", blob, "frame.jpg");
-        const response = await fetch(`${API_URL}/predict-word`, { method: "POST", body: form });
+        const response = await fetch(`${API_URL}/predict-word`, { method: "POST", body: form, credentials: "include" });
         const body = await response.json();
         if (!response.ok) throw new Error(body.detail ?? "Prediksi gagal");
         if (active) {
           const nextPredictions = body.predictions as Prediction[];
           setPredictions(nextPredictions);
           setError("");
-          setStatus(nextPredictions.length ? "Kata terdeteksi" : "Kata belum terdeteksi");
+          const accepted = recognizerRef.current.push(nextPredictions[0] ?? null);
+          if (accepted) {
+            onRecognizedRef.current?.(accepted);
+            setStatus(`Masuk ke draf: ${accepted}`);
+          } else {
+            setStatus(nextPredictions.length ? "Kata terdeteksi" : "Kata belum terdeteksi");
+          }
         }
       } catch (cause) {
         if (active) {

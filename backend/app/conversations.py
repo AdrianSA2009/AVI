@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +18,9 @@ router = APIRouter(prefix="/api/v1/conversations", tags=["conversations"])
 # No 0/O/1/I/L: the code is read aloud or typed by hand.
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 CODE_LENGTH = 6
-WAITING_MINUTES = 15
+WAITING_MINUTES = 15  # a code session waits this long for the partner
+RANDOM_WAITING_MINUTES = 2  # a random search is dropped sooner
+RANDOM_LOCK_KEY = 7001  # serialises random matching so two searchers cannot miss each other
 MAX_JOIN_FAILURES = 5
 JOIN_WINDOW_SECONDS = 300
 _join_failures: dict[int, list[float]] = {}  # in memory only, reset on restart
@@ -41,7 +43,8 @@ class MemberOutput(BaseModel):
 class ConversationOutput(BaseModel):
     id: int
     status: Literal["waiting", "active", "ended"]
-    code: str | None = None  # only the creator sees it, and only while waiting
+    mode: Literal["code", "random"]
+    code: str | None = None  # only for a code session: the creator sees it, and only while waiting
     members: list[MemberOutput]
     created_at: datetime
     expires_at: datetime | None = None  # only while waiting
@@ -63,10 +66,14 @@ def _record_join_failure(user_id: int) -> None:
     _join_failures.setdefault(user_id, []).append(time.monotonic())
 
 
+def _waiting_minutes(conversation: Conversation) -> int:
+    return RANDOM_WAITING_MINUTES if conversation.mode == "random" else WAITING_MINUTES
+
+
 def _is_expired(conversation: Conversation) -> bool:
     return (
         conversation.status == "waiting"
-        and datetime.now(UTC) - conversation.created_at > timedelta(minutes=WAITING_MINUTES)
+        and datetime.now(UTC) - conversation.created_at > timedelta(minutes=_waiting_minutes(conversation))
     )
 
 
@@ -85,10 +92,11 @@ async def _output(session: AsyncSession, conversation: Conversation, viewer: Use
     return ConversationOutput(
         id=conversation.id,
         status=conversation.status,
-        code=conversation.code if waiting and conversation.created_by == viewer.id else None,
+        mode=conversation.mode,
+        code=conversation.code if waiting and conversation.mode == "code" and conversation.created_by == viewer.id else None,
         members=await _members(session, conversation.id),
         created_at=conversation.created_at,
-        expires_at=conversation.created_at + timedelta(minutes=WAITING_MINUTES) if waiting else None,
+        expires_at=conversation.created_at + timedelta(minutes=_waiting_minutes(conversation)) if waiting else None,
     )
 
 
@@ -131,6 +139,52 @@ async def create_conversation(user: Participant, session: Session) -> Conversati
     raise HTTPException(status_code=503, detail="Gagal membuat kode sesi, coba lagi")
 
 
+@router.post("/random")
+async def pair_randomly(user: Participant, session: Session) -> ConversationOutput:
+    """Join someone of the other role who is searching, or start searching. Pairs are always sign + general."""
+    await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": RANDOM_LOCK_KEY})
+    if await _open_conversation(session, user, lock=True) is not None:
+        await session.commit()
+        raise HTTPException(status_code=409, detail="Anda masih berada di sesi yang belum berakhir")
+
+    cutoff = datetime.now(UTC) - timedelta(minutes=RANDOM_WAITING_MINUTES)
+    candidate = await session.scalar(
+        select(Conversation)
+        .join(ConversationMember, ConversationMember.conversation_id == Conversation.id)
+        .where(
+            Conversation.mode == "random",
+            Conversation.status == "waiting",
+            Conversation.created_at > cutoff,
+            ConversationMember.role != user.role,
+            Conversation.created_by != user.id,
+        )
+        .order_by(Conversation.id)
+        .limit(1)
+        .with_for_update(of=Conversation)
+    )
+    if candidate is not None:
+        session.add(ConversationMember(conversation_id=candidate.id, user_id=user.id, role=user.role))
+        candidate.status = "active"
+        await session.commit()
+        await session.refresh(candidate)
+        return await _output(session, candidate, user)
+
+    for _ in range(5):
+        conversation = Conversation(code=new_code(), status="waiting", mode="random", created_by=user.id)
+        session.add(conversation)
+        try:
+            await session.flush()
+        except IntegrityError:
+            await session.rollback()
+            await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": RANDOM_LOCK_KEY})
+            continue
+        session.add(ConversationMember(conversation_id=conversation.id, user_id=user.id, role=user.role))
+        await session.commit()
+        await session.refresh(conversation)
+        return await _output(session, conversation, user)
+    raise HTTPException(status_code=503, detail="Gagal memulai pencarian, coba lagi")
+
+
 @router.post("/join")
 async def join_conversation(data: JoinInput, user: Participant, session: Session) -> ConversationOutput:
     _check_join_allowed(user.id)
@@ -139,7 +193,9 @@ async def join_conversation(data: JoinInput, user: Participant, session: Session
         raise HTTPException(status_code=409, detail="Anda masih berada di sesi yang belum berakhir")
 
     conversation = await session.scalar(
-        select(Conversation).where(Conversation.code == data.code, Conversation.status == "waiting").with_for_update()
+        select(Conversation)
+        .where(Conversation.code == data.code, Conversation.status == "waiting", Conversation.mode == "code")
+        .with_for_update()
     )
     if conversation is None or _is_expired(conversation):
         if conversation is not None:

@@ -6,22 +6,35 @@ A synthetic image only checks the code path, not real-world camera accuracy.
 
 import io
 import os
+import uuid
 
 import httpx
 import pytest
 from PIL import Image
 
 BASE_URL = os.environ.get("SIBI_API_URL", "http://localhost:8000")
+PASSWORD = "sandi-uji-12345"
+
+
+def logged_in_client(role: str = "sign") -> httpx.Client:
+    session = httpx.Client(base_url=BASE_URL, timeout=60)
+    response = session.post(
+        "/api/v1/auth/register",
+        json={"name": "Akun Uji", "email": f"{uuid.uuid4().hex}@uji.example", "password": PASSWORD, "role": role},
+    )
+    assert response.status_code == 201
+    session.base_url = httpx.URL(f"{BASE_URL}/api/v1")
+    return session
 
 
 @pytest.fixture
 def client():
-    with httpx.Client(base_url=f"{BASE_URL}/api/v1", timeout=60) as session:
-        try:
-            session.get("/word-model")
-        except httpx.TransportError:
-            pytest.skip(f"API tidak berjalan di {BASE_URL}")
-        yield session
+    try:
+        session = logged_in_client()
+    except httpx.TransportError:
+        pytest.skip(f"API tidak berjalan di {BASE_URL}")
+    yield session
+    session.close()
 
 
 def png_bytes() -> bytes:
@@ -50,3 +63,22 @@ def test_predict_word_returns_top3(client):
 def test_predict_word_rejects_non_image(client):
     response = client.post("/predict-word", files={"image": ("f.txt", b"bukan gambar", "text/plain")})
     assert response.status_code == 415
+
+
+@pytest.mark.parametrize("method, path", [("get", "/model"), ("get", "/word-model"), ("post", "/predict"), ("post", "/predict-word")])
+def test_inference_requires_login(client, method, path):
+    with httpx.Client(base_url=f"{BASE_URL}/api/v1", timeout=30) as anonymous:
+        assert getattr(anonymous, method)(path).status_code == 401
+
+
+def test_general_role_may_use_inference():
+    general = logged_in_client("general")
+    assert general.get("/word-model").status_code == 200
+    general.close()
+
+
+def test_inference_is_rate_limited(client):
+    statuses = [
+        client.post("/predict-word", files={"image": ("f.txt", b"x", "text/plain")}).status_code for _ in range(40)
+    ]
+    assert 429 in statuses

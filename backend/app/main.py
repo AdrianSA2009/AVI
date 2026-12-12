@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.admin import router as admin_router
 from app.auth import router as auth_router
 from app.config import get_settings
 from app.conversations import router as conversations_router
@@ -42,6 +43,7 @@ app.include_router(router)
 app.include_router(auth_router)
 app.include_router(conversations_router)
 app.include_router(messages_router)
+app.include_router(admin_router)
 
 
 @app.get("/health", tags=["health"])

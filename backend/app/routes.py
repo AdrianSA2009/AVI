@@ -1,10 +1,31 @@
+import time
+from collections import deque
 from typing import Annotated
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
+from app.auth import require_role
+from app.db import User
 from app.inference import classify_frame, load_model, load_word_model, predict_frame
 
-router = APIRouter(prefix="/api/v1")
+RATE_LIMIT_REQUESTS = 10
+RATE_LIMIT_SECONDS = 2  # the camera sends about 2.5 frames per second, so this leaves room
+_recent_calls: dict[int, deque[float]] = {}  # in memory only, reset on restart
+
+
+async def inference_user(user: Annotated[User, Depends(require_role("sign", "general", "admin"))]) -> User:
+    """Inference runs on the CPU: it needs a login and is limited per user."""
+    now = time.monotonic()
+    calls = _recent_calls.setdefault(user.id, deque())
+    while calls and now - calls[0] > RATE_LIMIT_SECONDS:
+        calls.popleft()
+    if len(calls) >= RATE_LIMIT_REQUESTS:
+        raise HTTPException(status_code=429, detail="Terlalu banyak permintaan. Coba lagi sebentar.")
+    calls.append(now)
+    return user
+
+
+router = APIRouter(prefix="/api/v1", dependencies=[Depends(inference_user)])
 
 
 @router.get("/model", tags=["inference"])

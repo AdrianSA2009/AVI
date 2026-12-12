@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Hand } from "lucide-react";
-import { Badge, Button, Center, Group, Paper, SegmentedControl, Stack, Text, TextInput, ThemeIcon, Title } from "@mantine/core";
+import { Button, Center, Group, Loader, Paper, SegmentedControl, Stack, Text, TextInput, ThemeIcon, Title } from "@mantine/core";
 
 import {
   ConversationError,
@@ -10,25 +10,20 @@ import {
   getCurrentConversation,
   joinConversation,
   leaveConversation,
+  startRandomSearch,
   type Conversation,
 } from "@/services/conversations";
 
-type Tab = "random" | "person" | "code";
+type Tab = "random" | "code";
 
 const tabs: { value: Tab; label: string }[] = [
   { value: "random", label: "Acak" },
-  { value: "person", label: "Pilih orang" },
   { value: "code", label: "Kode" },
 ];
 
-const samplePeople = ["Contoh pengguna A", "Contoh pengguna B"];
-
 const POLL_INTERVAL_MS = 2000;
 
-export function PairingCard({ connecting, onConnect, onCancel, onPreview, onPaired }: {
-  connecting: boolean;
-  onConnect: () => void;
-  onCancel: () => void;
+export function PairingCard({ onPreview, onPaired }: {
   onPreview: () => void;
   onPaired: (conversation: Conversation) => void;
 }) {
@@ -63,7 +58,7 @@ export function PairingCard({ connecting, onConnect, onCancel, onPreview, onPair
       getCurrentConversation().then(accept).catch((cause) => {
         if (cause instanceof ConversationError && cause.status === 404) {
           setWaiting(null);
-          setError("Kode sesi sudah kedaluwarsa. Buat kode baru.");
+          setError("Waktu menunggu habis. Mulai lagi.");
         }
       });
     }, POLL_INTERVAL_MS);
@@ -106,27 +101,16 @@ export function PairingCard({ connecting, onConnect, onCancel, onPreview, onPair
     }
   };
 
-  if (connecting) {
-    return (
-      <Paper className="pairing-card" component="section" aria-live="polite" p="xl" radius="lg" withBorder>
-        <Stack gap="md" align="center">
-          <Title order={1} size="h3">Menghubungkan…</Title>
-          <Text c="dimmed" size="sm" ta="center">
-            Pencarian lawan bicara belum tersedia karena layanannya belum dibuat. Anda bisa membuka pratinjau tampilan percakapan.
-          </Text>
-          <Button type="button" fullWidth size="md" onClick={onPreview}>Buka pratinjau percakapan</Button>
-          <Button type="button" variant="outline" color="teal" fullWidth size="md" onClick={onCancel}>Batalkan</Button>
-        </Stack>
-      </Paper>
-    );
-  }
+  // While searching or waiting, the card shows that session whichever tab was open before.
+  const shownTab: Tab = waiting ? waiting.mode : tab;
 
   return (
     <Paper className="pairing-card" component="section" aria-labelledby="pairing-title" p="xl" radius="lg" withBorder>
       <Stack gap="lg">
         <SegmentedControl
           aria-label="Cara menghubungkan"
-          value={tab}
+          value={shownTab}
+          disabled={waiting !== null}
           onChange={(value) => setTab(value as Tab)}
           data={tabs}
           fullWidth
@@ -139,24 +123,19 @@ export function PairingCard({ connecting, onConnect, onCancel, onPreview, onPair
         </Center>
         <Stack gap={6}>
           <Title order={1} id="pairing-title" ta="center" size="h3">Hubungkan dengan lawan bicara</Title>
-          {tab === "code" && (
+          {shownTab === "code" && (
             <Text c="dimmed" size="sm" ta="center">
               Buat kode sesi lalu bagikan ke lawan bicara, atau masukkan kode dari mereka.
             </Text>
           )}
-          {tab === "random" && (
+          {shownTab === "random" && (
             <Text c="dimmed" size="sm" ta="center">
-              Dipasangkan secara acak dengan pengguna yang sedang tersedia.
-            </Text>
-          )}
-          {tab === "person" && (
-            <Text c="dimmed" size="sm" ta="center">
-              Pilih orang yang ingin diajak bicara. Daftar di bawah hanya contoh.
+              Dipasangkan secara acak dengan pengguna berperan berbeda yang sedang mencari.
             </Text>
           )}
         </Stack>
 
-        {tab === "code" && (
+        {shownTab === "code" && (
           <Stack gap="md">
             {waiting?.code ? (
               <Paper className="pairing-code" p="md" radius="md" withBorder aria-live="polite">
@@ -197,23 +176,25 @@ export function PairingCard({ connecting, onConnect, onCancel, onPreview, onPair
             {error && <Text c="red.8" size="sm" role="alert">{error}</Text>}
           </Stack>
         )}
-        {tab === "random" && (
-          <Button type="button" fullWidth size="md" onClick={onConnect}>Cari lawan bicara</Button>
-        )}
-        {tab === "person" && (
-          <Stack gap="xs" component="ul" className="pairing-people">
-            {samplePeople.map((name) => (
-              <Paper component="li" key={name} p="sm" radius="md" withBorder>
-                <Group justify="space-between" w="100%">
-                  <Text size="sm" fw={500}>{name}</Text>
-                  <Button type="button" variant="outline" size="xs" aria-label={`Pilih ${name}`} onClick={onConnect}>Pilih</Button>
-                </Group>
+        {shownTab === "random" && (
+          <Stack gap="md">
+            {waiting ? (
+              <Paper className="pairing-code" p="md" radius="md" withBorder aria-live="polite">
+                <Stack gap="sm" align="center">
+                  <Loader type="dots" color="evergreen" aria-hidden="true" />
+                  <Text fw={600}>Mencari lawan bicara…</Text>
+                  <Text size="sm" c="dimmed" ta="center">Anda akan dipasangkan dengan pengguna berperan berbeda yang juga sedang mencari. Pencarian berhenti setelah 2 menit.</Text>
+                  <Button type="button" variant="outline" color="red" size="sm" loading={busy} onClick={cancelWaiting}>Batalkan pencarian</Button>
+                </Stack>
               </Paper>
-            ))}
+            ) : (
+              <Button type="button" fullWidth size="md" loading={busy} onClick={() => run(startRandomSearch)}>Cari lawan bicara</Button>
+            )}
+            {error && <Text c="red.8" size="sm" role="alert">{error}</Text>}
           </Stack>
         )}
         <Center>
-          <Badge variant="light" color="gray" size="md">{tab === "code" ? "Pairing kode sesi aktif · pesan lewat WebSocket" : "Pratinjau: pencarian lawan bicara belum tersedia"}</Badge>
+          <Button type="button" variant="subtle" color="gray" size="xs" onClick={onPreview}>Coba tampilan percakapan tanpa lawan bicara (pratinjau)</Button>
         </Center>
       </Stack>
     </Paper>

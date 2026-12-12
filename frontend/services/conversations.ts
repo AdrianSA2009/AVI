@@ -4,7 +4,8 @@ export type Member = { id: number; name: string; role: "sign" | "general" };
 export type Conversation = {
   id: number;
   status: "waiting" | "active" | "ended";
-  /** Only the creator sees the code, and only while waiting. */
+  mode: "code" | "random";
+  /** Only a code session has one; the creator sees it, and only while waiting. */
   code: string | null;
   members: Member[];
   created_at: string;
@@ -38,6 +39,7 @@ async function request(path: string, body?: object, method = body ? "POST" : "GE
 }
 
 export const createConversation = () => request("", undefined, "POST");
+export const startRandomSearch = () => request("/random", undefined, "POST");
 export const joinConversation = (code: string) => request("/join", { code });
 export const getCurrentConversation = () => request("/current");
 export const leaveConversation = (id: number) => request(`/${id}/leave`, undefined, "POST");

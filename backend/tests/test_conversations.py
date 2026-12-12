@@ -145,3 +145,74 @@ def test_admin_rejected():
         )
         assert login.status_code == 200
         assert admin.post(PREFIX).status_code == 403
+
+
+# ---- random pairing ----
+# A search nobody matched keeps waiting for 2 minutes and would be matched by the next test,
+# so every test cancels the searches it leaves behind.
+
+def cancel_search(*clients: httpx.Client) -> None:
+    for client in clients:
+        current = client.get(f"{PREFIX}/current")
+        if current.status_code == 200 and current.json()["status"] == "waiting":
+            client.post(f"{PREFIX}/{current.json()['id']}/leave")
+
+
+def test_random_pairs_opposite_roles():
+    sign, general = register("sign"), register("general")
+    try:
+        searching = sign.post(f"{PREFIX}/random")
+        assert searching.status_code == 200, searching.text
+        waiting = searching.json()
+        assert waiting["status"] == "waiting" and waiting["mode"] == "random" and waiting["code"] is None
+        assert waiting["expires_at"] is not None
+
+        paired = general.post(f"{PREFIX}/random").json()
+        assert paired["id"] == waiting["id"] and paired["status"] == "active"
+        assert {member["role"] for member in paired["members"]} == {"sign", "general"}
+        assert sign.get(f"{PREFIX}/current").json()["status"] == "active"
+        assert "email" not in sign.get(f"{PREFIX}/current").text
+    finally:
+        cancel_search(sign, general)
+
+
+def test_random_never_pairs_same_roles():
+    first, second = register("sign"), register("sign")
+    try:
+        one = first.post(f"{PREFIX}/random").json()
+        two = second.post(f"{PREFIX}/random").json()
+        assert one["id"] != two["id"] and one["status"] == two["status"] == "waiting"
+    finally:
+        cancel_search(first, second)
+
+
+def test_random_search_can_be_cancelled_and_not_joined_by_code():
+    sign, general = register("sign"), register("general")
+    try:
+        searching = sign.post(f"{PREFIX}/random").json()
+        # a random search has no code, and even a guessed one cannot be joined
+        assert general.post(f"{PREFIX}/join", json={"code": "AAAAAA"}).status_code == 404
+        assert sign.post(f"{PREFIX}/random").status_code == 409  # already searching
+        assert sign.post(f"{PREFIX}/{searching['id']}/leave").json()["status"] == "ended"
+        assert general.post(f"{PREFIX}/random").json()["status"] == "waiting"  # nobody left to match
+    finally:
+        cancel_search(sign, general)
+
+
+def test_simultaneous_random_searches_end_up_together():
+    from concurrent.futures import ThreadPoolExecutor
+
+    for _ in range(3):
+        sign, general = register("sign"), register("general")
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = list(pool.map(lambda client: client.post(f"{PREFIX}/random").json(), (sign, general)))
+            current = [client.get(f"{PREFIX}/current").json() for client in (sign, general)]
+            assert current[0]["id"] == current[1]["id"] and current[0]["status"] == "active", (results, current)
+        finally:
+            cancel_search(sign, general)
+
+
+def test_random_requires_login():
+    with make_client() as anonymous:
+        assert anonymous.post(f"{PREFIX}/random").status_code == 401

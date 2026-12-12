@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Avatar, Badge, Button, Group, Loader, Paper, Stack, Text, ThemeIcon, Title } from "@mantine/core";
-import { MessageCircle, RotateCcw } from "lucide-react";
+import { Hand, MessageCircle, RotateCcw } from "lucide-react";
 import type { ChatMessage, MessageSource, MessageStatus } from "./types";
 
 const statusText: Record<MessageStatus, string> = {
@@ -55,7 +55,7 @@ export function SystemMessage({ tone = "info", children }: { tone?: "info" | "wa
   );
 }
 
-export function MessageBubble({ message, onRetry }: { message: ChatMessage; onRetry?: (id: string) => void }) {
+export function MessageBubble({ message, onRetry, onPlay }: { message: ChatMessage; onRetry?: (id: string) => void; onPlay?: (id: string) => void }) {
   const { id, own, source, text, time, status } = message;
   const sender = own ? "Anda" : "Lawan bicara";
   const failed = status === "failed";
@@ -71,6 +71,11 @@ export function MessageBubble({ message, onRetry }: { message: ChatMessage; onRe
         <Text size="md" fw={500} c={failed ? "dark.8" : "white"}>{text}</Text>
         <Group justify="space-between" gap="xs">
           <Text size="xs" c={failed ? "dark.5" : "white"}>{time} · {own && status === "received" ? "Terkirim" : statusText[status]}</Text>
+          {onPlay && !failed && (
+            <Button type="button" variant="subtle" color="white" size="xs" leftSection={<Hand size={14} aria-hidden="true" />} aria-label={`Putar pesan "${text}" di avatar`} onClick={() => onPlay(id)}>
+              Putar di avatar
+            </Button>
+          )}
           {failed && onRetry && (
             <Button type="button" variant="subtle" color="red" size="xs" leftSection={<RotateCcw size={14} />} onClick={() => onRetry(id)}>
               Coba lagi

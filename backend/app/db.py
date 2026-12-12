@@ -31,11 +31,13 @@ class Conversation(Base):
     __tablename__ = "conversations"
     __table_args__ = (
         CheckConstraint("status IN ('waiting', 'active', 'ended')", name="conversations_status_check"),
+        CheckConstraint("mode IN ('code', 'random')", name="conversations_mode_check"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(String(6), unique=True)
     status: Mapped[str] = mapped_column(String(10), default="waiting")
+    mode: Mapped[str] = mapped_column(String(10), default="code", server_default="code")
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)

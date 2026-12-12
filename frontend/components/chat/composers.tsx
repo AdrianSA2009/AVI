@@ -5,6 +5,7 @@ import { Mic, MicOff } from "lucide-react";
 import { ActionIcon, Alert, Button, Group, Paper, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
 
 type ComposerProps = { onSend: (text: string) => void; disabled?: boolean };
+type SignComposerProps = ComposerProps & { draft: string; onDraftChange: (value: string) => void };
 
 // The Web Speech API is not in the TypeScript DOM typings; only what is used here is declared.
 type SpeechResult = { readonly isFinal: boolean; readonly 0: { readonly transcript: string } };
@@ -35,11 +36,11 @@ const speechErrors: Record<string, string> = {
   network: "Pengenalan suara membutuhkan koneksi internet.",
 };
 
-export function SignComposer({ onSend, disabled = false }: ComposerProps) {
-  const [draft, setDraft] = useState("");
+export function SignComposer({ onSend, disabled = false, draft, onDraftChange }: SignComposerProps) {
+  const setDraft = onDraftChange;
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!draft.trim()) return;
+    if (disabled || !draft.trim()) return;
     onSend(draft.trim());
     setDraft("");
   };

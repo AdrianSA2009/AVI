@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Accordion, Badge, Box, Button, Grid, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { Accordion, Badge, Box, Button, Grid, Group, Paper, ScrollArea, Stack, Switch, Text, Title } from "@mantine/core";
 import { SignComposer, VoiceComposer } from "@/components/chat/composers";
 import { EmptyConversation, MessageBubble, SessionHeader, SystemMessage, TypingIndicator } from "@/components/chat/messages";
 import { useCurrentUser } from "@/components/auth-session";
@@ -14,11 +14,12 @@ import {
   type ConversationSocket,
   type ServerMessage,
 } from "@/services/conversations";
-import { AvatarTextPlayer } from "./avatar-text-player";
+import { AvatarTextPlayer, type AvatarRequest } from "./avatar-text-player";
 import { PairingCard } from "./pairing-card";
+import { appendToDraft } from "./recognition";
 import { SignCamera } from "./sign-camera";
 
-type Phase = "pairing" | "connecting" | "chat";
+type Phase = "pairing" | "chat";
 type Scenario = "empty" | "sample" | "translating" | "failed";
 
 const scenarios: { id: Scenario; label: string }[] = [
@@ -57,6 +58,27 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
   const [connection, setConnection] = useState<ConnectionState>("connecting");
   const [partnerOnline, setPartnerOnline] = useState(false);
   const [chatError, setChatError] = useState("");
+  const [draft, setDraft] = useState("");
+  const [avatarRequest, setAvatarRequest] = useState<AvatarRequest | null>(null);
+  const requestCounter = useRef(0);
+  const [autoPlay, setAutoPlay] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("sibi-avatar-autoplay") === "1");
+  const autoPlayRef = useRef(autoPlay);
+  useEffect(() => {
+    autoPlayRef.current = autoPlay;
+  }, [autoPlay]);
+
+  const requestAvatar = (text: string, interrupt: boolean) => {
+    requestCounter.current += 1;
+    setAvatarRequest({ id: requestCounter.current, text, interrupt });
+  };
+  const playMessage = (id: string) => {
+    const message = messages.find((item) => item.id === id);
+    if (message) requestAvatar(message.text, true);
+  };
+  const changeAutoPlay = (value: boolean) => {
+    setAutoPlay(value);
+    window.localStorage.setItem("sibi-avatar-autoplay", value ? "1" : "0");
+  };
 
   // Real conversation: history and new messages arrive over a WebSocket.
   useEffect(() => {
@@ -86,6 +108,7 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
         } else if (event.type === "message") {
           const incoming = toMessage(event.message);
           setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
+          if (!incoming.own && autoPlayRef.current) requestAvatar(incoming.text, false);
         } else if (event.type === "presence" && event.user_id === partnerId) {
           setPartnerOnline(event.online);
         } else if (event.type === "error") {
@@ -103,6 +126,7 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
   const endSession = () => {
     if (conversation) leaveConversation(conversation.id).catch(() => undefined);
     setConversation(null);
+    setDraft("");
     show("empty");
     setPhase("pairing");
   };
@@ -132,9 +156,6 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
       <Stack gap="sm" align="center">
         {notice && <Text c="dimmed" size="sm" role="status">{notice}</Text>}
         <PairingCard
-          connecting={phase === "connecting"}
-          onConnect={() => setPhase("connecting")}
-          onCancel={() => setPhase("pairing")}
           onPreview={() => { show("empty"); setPhase("chat"); }}
           onPaired={(paired) => { setNotice(""); setConversation(paired); show("empty"); setPhase("chat"); }}
         />
@@ -176,13 +197,13 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
                   {chatError && <SystemMessage tone="warning">{chatError}</SystemMessage>}
                   {!conversation && scenario === "failed" && <SystemMessage tone="warning">{role === "sign" ? "Gestur tidak dikenali. Ulangi isyarat." : "Pesan belum berhasil diterjemahkan."}</SystemMessage>}
                   {messages.length === 0 && <EmptyConversation role={own} />}
-                  {messages.map((message) => <MessageBubble key={message.id} message={message} onRetry={retry} />)}
+                  {messages.map((message) => <MessageBubble key={message.id} message={message} onRetry={retry} onPlay={conversation ? playMessage : undefined} />)}
                   {!conversation && scenario === "sample" && <TypingIndicator source={partner} />}
                 </Box>
               </ScrollArea>
             </Paper>
             {role === "sign"
-              ? <SignComposer onSend={send} disabled={conversation !== null && connection !== "open"} />
+              ? <SignComposer onSend={send} draft={draft} onDraftChange={setDraft} disabled={conversation !== null && connection !== "open"} />
               : <VoiceComposer onSend={send} disabled={conversation !== null && connection !== "open"} />}
           </Stack>
         </Grid.Col>
@@ -195,19 +216,22 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
                     <Title id="chat-camera-title" order={2} size="h4">Kamera</Title>
                     <Badge color="gray" variant="light" size="sm">Deteksi lokal</Badge>
                   </Group>
-                  <Paper className="camera-stage" p={0} radius="md"><SignCamera /></Paper>
+                  <Paper className="camera-stage" p={0} radius="md"><SignCamera onRecognized={(label) => setDraft((current) => appendToDraft(current, label))} /></Paper>
                 </Stack>
               </Paper>
             )}
             <Paper component="section" aria-labelledby="chat-avatar-title" p="md" radius="lg" withBorder>
               <Stack gap="sm">
                 <Title id="chat-avatar-title" order={2} size="h4">{role === "sign" ? "Pemutar isyarat lawan bicara" : "Visualisasi isyarat SIBI"}</Title>
-                <AvatarTextPlayer />
+                <AvatarTextPlayer request={avatarRequest} />
+                {conversation && (
+                  <Switch label="Putar otomatis pesan masuk" checked={autoPlay} onChange={(event) => changeAutoPlay(event.currentTarget.checked)} />
+                )}
               </Stack>
             </Paper>
             <Paper className="chat-preview-note" p="sm" radius="md" withBorder>
               <Text c="dimmed" size="sm">
-                {role === "sign" ? "Kamera hanya mengenali kata dari 50 kelas SIBINet (tanpa alfabet) dan belum mengisi draf otomatis. " : ""}
+                {role === "sign" ? "Kamera mengenali kata dari 50 kelas SIBINet (tanpa alfabet). Hasil yang stabil masuk ke draf dan bisa diedit sebelum dikirim. " : ""}
                 Pemutar di samping adalah pratinjau terpisah yang mengeja teks huruf demi huruf, bukan hasil kamera atau penerjemah kalimat.
               </Text>
             </Paper>
