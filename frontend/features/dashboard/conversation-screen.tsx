@@ -126,8 +126,8 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
             </Paper>
             <Paper className="chat-preview-note" p="sm" radius="md" withBorder>
               <Text c="dimmed" size="sm">
-                {role === "sign" ? "Deteksi kamera hanya untuk huruf statis dan belum mengisi draf secara otomatis. " : ""}
-                Pemutar mengeja huruf demi huruf, bukan menerjemahkan kalimat.
+                {role === "sign" ? "Kamera hanya mengenali kata dari 50 kelas SIBINet (tanpa alfabet) dan belum mengisi draf otomatis. " : ""}
+                Pemutar di samping adalah pratinjau terpisah yang mengeja teks huruf demi huruf, bukan hasil kamera atau penerjemah kalimat.
               </Text>
             </Paper>
           </Stack>
