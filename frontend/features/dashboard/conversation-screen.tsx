@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Accordion, Badge, Box, Button, Grid, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { SignComposer, VoiceComposer } from "@/components/chat/composers";
 import { EmptyConversation, MessageBubble, SessionHeader, SystemMessage, TypingIndicator } from "@/components/chat/messages";
+import { useCurrentUser } from "@/components/auth-session";
 import type { ChatMessage, ChatRole, MessageSource } from "@/components/chat/types";
-import { getCurrentConversation, leaveConversation, type Conversation } from "@/services/conversations";
+import {
+  leaveConversation,
+  openConversationSocket,
+  type Conversation,
+  type ConnectionState,
+  type ConversationSocket,
+  type ServerMessage,
+} from "@/services/conversations";
 import { AvatarTextPlayer } from "./avatar-text-player";
 import { PairingCard } from "./pairing-card";
 import { SignCamera } from "./sign-camera";
@@ -44,21 +52,53 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
 
   const partnerName = conversation?.members.find((member) => member.role !== role)?.name;
 
-  // Detect that the partner ended the session while this page is open.
+  const me = useCurrentUser();
+  const socketRef = useRef<ConversationSocket | null>(null);
+  const [connection, setConnection] = useState<ConnectionState>("connecting");
+  const [partnerOnline, setPartnerOnline] = useState(false);
+  const [chatError, setChatError] = useState("");
+
+  // Real conversation: history and new messages arrive over a WebSocket.
   useEffect(() => {
-    if (!conversation) return;
-    const timer = setInterval(() => {
-      getCurrentConversation().catch((cause: { status?: number }) => {
-        if (cause.status === 404) {
-          setConversation(null);
-          setMessages([]);
-          setNotice("Sesi telah berakhir.");
-          setPhase("pairing");
+    if (!conversation || !me) return;
+    const partnerId = conversation.members.find((member) => member.id !== me.id)?.id;
+    const toMessage = (item: ServerMessage): ChatMessage => ({
+      id: `m-${item.id}`,
+      own: item.sender_id === me.id,
+      source: item.source,
+      text: item.text,
+      time: new Date(item.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+      status: "received",
+    });
+    const socket = openConversationSocket(conversation.id, {
+      onState: setConnection,
+      onEnded: () => {
+        setConversation(null);
+        setMessages([]);
+        setNotice("Sesi telah berakhir.");
+        setPhase("pairing");
+      },
+      onEvent: (event) => {
+        if (event.type === "history") {
+          setMessages(event.messages.map(toMessage));
+          setPartnerOnline(partnerId !== undefined && event.online.includes(partnerId));
+          setChatError("");
+        } else if (event.type === "message") {
+          const incoming = toMessage(event.message);
+          setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
+        } else if (event.type === "presence" && event.user_id === partnerId) {
+          setPartnerOnline(event.online);
+        } else if (event.type === "error") {
+          setChatError(event.detail);
         }
-      });
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [conversation]);
+      },
+    });
+    socketRef.current = socket;
+    return () => {
+      socket.close();
+      socketRef.current = null;
+    };
+  }, [conversation, me]);
 
   const endSession = () => {
     if (conversation) leaveConversation(conversation.id).catch(() => undefined);
@@ -73,6 +113,11 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
   };
 
   const send = (text: string) => {
+    if (conversation) {
+      if (socketRef.current?.send(text)) setChatError("");
+      else setChatError("Belum tersambung. Pesan belum terkirim, coba lagi sebentar.");
+      return;
+    }
     const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
     setMessages((current) => [...current, { id: crypto.randomUUID(), own: true, source: own, text, time, status: "preview" }]);
   };
@@ -99,7 +144,7 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
 
   return (
     <Stack className="dashboard-page chat-page" gap="md">
-      <Accordion className="chat-preview-controls" variant="separated" radius="md">
+      {!conversation && <Accordion className="chat-preview-controls" variant="separated" radius="md">
         <Accordion.Item value="preview">
           <Accordion.Control>
             <Group gap="sm">
@@ -118,24 +163,27 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
             </Stack>
           </Accordion.Panel>
         </Accordion.Item>
-      </Accordion>
+      </Accordion>}
       <Grid className="chat-layout" gap="lg" align="stretch">
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Stack className="chat-column" gap="md">
-            <SessionHeader partnerSource={partner} onEnd={endSession} />
+            <SessionHeader partnerSource={partner} onEnd={endSession} live={conversation ? { name: partnerName, online: partnerOnline, connection } : undefined} />
             <Paper className="chat-log" component="section" aria-label="Riwayat percakapan" p="md" radius="lg" withBorder>
               <ScrollArea className="chat-scroll" type="auto" offsetScrollbars>
                 <Box component="ol" className="chat-list" aria-live="polite">
-                  {conversation && partnerName && <SystemMessage>Terhubung dengan {partnerName}</SystemMessage>}
-                  <SystemMessage>Pesan pratinjau · tidak dikirim ke lawan bicara</SystemMessage>
-                  {scenario === "failed" && <SystemMessage tone="warning">{role === "sign" ? "Gestur tidak dikenali. Ulangi isyarat." : "Pesan belum berhasil diterjemahkan."}</SystemMessage>}
+                  {conversation && partnerName && <SystemMessage>Terhubung dengan {partnerName}. Riwayat disimpan 30 hari.</SystemMessage>}
+                  {!conversation && <SystemMessage>Pesan pratinjau · tidak dikirim ke lawan bicara</SystemMessage>}
+                  {chatError && <SystemMessage tone="warning">{chatError}</SystemMessage>}
+                  {!conversation && scenario === "failed" && <SystemMessage tone="warning">{role === "sign" ? "Gestur tidak dikenali. Ulangi isyarat." : "Pesan belum berhasil diterjemahkan."}</SystemMessage>}
                   {messages.length === 0 && <EmptyConversation role={own} />}
                   {messages.map((message) => <MessageBubble key={message.id} message={message} onRetry={retry} />)}
-                  {scenario === "sample" && <TypingIndicator source={partner} />}
+                  {!conversation && scenario === "sample" && <TypingIndicator source={partner} />}
                 </Box>
               </ScrollArea>
             </Paper>
-            {role === "sign" ? <SignComposer onSend={send} /> : <VoiceComposer onSend={send} />}
+            {role === "sign"
+              ? <SignComposer onSend={send} disabled={conversation !== null && connection !== "open"} />
+              : <VoiceComposer onSend={send} disabled={conversation !== null && connection !== "open"} />}
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>

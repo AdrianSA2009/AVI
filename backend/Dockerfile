@@ -11,6 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt && \
     pip install --no-cache-dir opencv-python-headless
 
 COPY app ./app
+COPY alembic.ini ./alembic.ini
+COPY migrations ./migrations
 
 EXPOSE 8000
 

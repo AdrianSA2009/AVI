@@ -13,16 +13,24 @@ const statusText: Record<MessageStatus, string> = {
   failed: "Gagal terkirim",
 };
 
-export function SessionHeader({ partnerSource, onEnd }: { partnerSource: MessageSource; onEnd: () => void }) {
+export type SessionLive = { name?: string; online: boolean; connection: "connecting" | "open" | "reconnecting" };
+
+export function SessionHeader({ partnerSource, onEnd, live }: { partnerSource: MessageSource; onEnd: () => void; live?: SessionLive }) {
   const partner = partnerSource === "sign" ? "Pengguna isyarat" : "Pengguna umum";
+  const via = partnerSource === "sign" ? "isyarat" : "suara";
+  const subtitle = !live
+    ? `Pratinjau · lewat ${via}`
+    : live.connection !== "open"
+      ? "Menyambungkan ulang…"
+      : `${live.online ? "Online" : "Sedang offline"} · lewat ${via}`;
   return (
     <Paper className={`chat-session is-${partnerSource}`} p="md" radius="lg" withBorder>
       <Group justify="space-between" wrap="wrap" gap="md">
         <Group gap="sm" wrap="nowrap">
-          <Avatar color={partnerSource === "sign" ? "teal" : "orange"} radius="xl">L</Avatar>
+          <Avatar color={partnerSource === "sign" ? "teal" : "orange"} radius="xl">{(live?.name ?? "L").charAt(0).toUpperCase()}</Avatar>
           <Stack className="chat-session-info" gap={0}>
-            <Title order={2} size="h4">Lawan bicara</Title>
-            <Text size="sm">Pratinjau · lewat {partnerSource === "sign" ? "isyarat" : "suara"}</Text>
+            <Title order={2} size="h4">{live?.name ?? "Lawan bicara"}</Title>
+            <Text size="sm" role={live ? "status" : undefined}>{subtitle}</Text>
           </Stack>
         </Group>
         <Group gap="xs" wrap="wrap">
@@ -62,7 +70,7 @@ export function MessageBubble({ message, onRetry }: { message: ChatMessage; onRe
         </Group>
         <Text size="md" fw={500} c={failed ? "dark.8" : "white"}>{text}</Text>
         <Group justify="space-between" gap="xs">
-          <Text size="xs" c={failed ? "dark.5" : "white"}>{time} · {statusText[status]}</Text>
+          <Text size="xs" c={failed ? "dark.5" : "white"}>{time} · {own && status === "received" ? "Terkirim" : statusText[status]}</Text>
           {failed && onRetry && (
             <Button type="button" variant="subtle" color="red" size="xs" leftSection={<RotateCcw size={14} />} onClick={() => onRetry(id)}>
               Coba lagi

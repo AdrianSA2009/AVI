@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -7,16 +8,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.auth import router as auth_router
 from app.config import get_settings
 from app.conversations import router as conversations_router
-from app.db import create_tables
+from app.messages import retention_loop
+from app.messages import router as messages_router
+from app.migrations import upgrade_database
 from app.routes import router
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # No migration tool yet: create_all only adds missing tables, it does not alter existing ones.
+    purge = None
     if get_settings().database_url:
-        await create_tables()
+        await upgrade_database()
+        purge = asyncio.create_task(retention_loop())
     yield
+    if purge is not None:
+        purge.cancel()
 
 
 app = FastAPI(
@@ -35,6 +41,7 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(auth_router)
 app.include_router(conversations_router)
+app.include_router(messages_router)
 
 
 @app.get("/health", tags=["health"])

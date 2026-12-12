@@ -39,7 +39,9 @@ export function PairingCard({ connecting, onConnect, onCancel, onPreview, onPair
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const pairedRef = useRef(onPaired);
-  pairedRef.current = onPaired;
+  useEffect(() => {
+    pairedRef.current = onPaired;
+  });
 
   const fail = (cause: unknown) => setError(cause instanceof ConversationError ? cause.message : "Terjadi kesalahan. Coba lagi.");
 
@@ -211,7 +213,7 @@ export function PairingCard({ connecting, onConnect, onCancel, onPreview, onPair
           </Stack>
         )}
         <Center>
-          <Badge variant="light" color="gray" size="md">{tab === "code" ? "Pairing kode sesi aktif · pesan masih pratinjau" : "Pratinjau: pencarian lawan bicara belum tersedia"}</Badge>
+          <Badge variant="light" color="gray" size="md">{tab === "code" ? "Pairing kode sesi aktif · pesan lewat WebSocket" : "Pratinjau: pencarian lawan bicara belum tersedia"}</Badge>
         </Center>
       </Stack>
     </Paper>

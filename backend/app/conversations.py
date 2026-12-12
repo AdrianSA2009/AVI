@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import require_role
 from app.db import Conversation, ConversationMember, User, get_session
+from app.realtime import manager
 
 router = APIRouter(prefix="/api/v1/conversations", tags=["conversations"])
 
@@ -184,4 +185,5 @@ async def leave_conversation(conversation_id: int, user: Participant, session: S
         conversation.ended_at = datetime.now(UTC)
         await session.commit()
         await session.refresh(conversation)
+        await manager.end(conversation.id)
     return await _output(session, conversation, user)
