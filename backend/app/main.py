@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import router as auth_router
 from app.config import get_settings
+from app.conversations import router as conversations_router
 from app.db import create_tables
 from app.routes import router
 
@@ -33,6 +34,7 @@ app.add_middleware(
 )
 app.include_router(router)
 app.include_router(auth_router)
+app.include_router(conversations_router)
 
 
 @app.get("/health", tags=["health"])

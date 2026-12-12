@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Accordion, Badge, Box, Button, Grid, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { SignComposer, VoiceComposer } from "@/components/chat/composers";
 import { EmptyConversation, MessageBubble, SessionHeader, SystemMessage, TypingIndicator } from "@/components/chat/messages";
 import type { ChatMessage, ChatRole, MessageSource } from "@/components/chat/types";
+import { getCurrentConversation, leaveConversation, type Conversation } from "@/services/conversations";
 import { AvatarTextPlayer } from "./avatar-text-player";
 import { PairingCard } from "./pairing-card";
 import { SignCamera } from "./sign-camera";
@@ -38,6 +39,33 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
   const [phase, setPhase] = useState<Phase>("pairing");
   const [scenario, setScenario] = useState<Scenario>("empty");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [conversation, setConversation] = useState<Conversation | null>(null);
+  const [notice, setNotice] = useState("");
+
+  const partnerName = conversation?.members.find((member) => member.role !== role)?.name;
+
+  // Detect that the partner ended the session while this page is open.
+  useEffect(() => {
+    if (!conversation) return;
+    const timer = setInterval(() => {
+      getCurrentConversation().catch((cause: { status?: number }) => {
+        if (cause.status === 404) {
+          setConversation(null);
+          setMessages([]);
+          setNotice("Sesi telah berakhir.");
+          setPhase("pairing");
+        }
+      });
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [conversation]);
+
+  const endSession = () => {
+    if (conversation) leaveConversation(conversation.id).catch(() => undefined);
+    setConversation(null);
+    show("empty");
+    setPhase("pairing");
+  };
 
   const show = (next: Scenario) => {
     setScenario(next);
@@ -56,12 +84,16 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
 
   if (phase !== "chat") {
     return (
-      <PairingCard
-        connecting={phase === "connecting"}
-        onConnect={() => setPhase("connecting")}
-        onCancel={() => setPhase("pairing")}
-        onPreview={() => { show("empty"); setPhase("chat"); }}
-      />
+      <Stack gap="sm" align="center">
+        {notice && <Text c="dimmed" size="sm" role="status">{notice}</Text>}
+        <PairingCard
+          connecting={phase === "connecting"}
+          onConnect={() => setPhase("connecting")}
+          onCancel={() => setPhase("pairing")}
+          onPreview={() => { show("empty"); setPhase("chat"); }}
+          onPaired={(paired) => { setNotice(""); setConversation(paired); show("empty"); setPhase("chat"); }}
+        />
+      </Stack>
     );
   }
 
@@ -90,10 +122,11 @@ export function ConversationScreen({ role }: { role: ChatRole }) {
       <Grid className="chat-layout" gap="lg" align="stretch">
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Stack className="chat-column" gap="md">
-            <SessionHeader partnerSource={partner} onEnd={() => { show("empty"); setPhase("pairing"); }} />
+            <SessionHeader partnerSource={partner} onEnd={endSession} />
             <Paper className="chat-log" component="section" aria-label="Riwayat percakapan" p="md" radius="lg" withBorder>
               <ScrollArea className="chat-scroll" type="auto" offsetScrollbars>
                 <Box component="ol" className="chat-list" aria-live="polite">
+                  {conversation && partnerName && <SystemMessage>Terhubung dengan {partnerName}</SystemMessage>}
                   <SystemMessage>Pesan pratinjau · tidak dikirim ke lawan bicara</SystemMessage>
                   {scenario === "failed" && <SystemMessage tone="warning">{role === "sign" ? "Gestur tidak dikenali. Ulangi isyarat." : "Pesan belum berhasil diterjemahkan."}</SystemMessage>}
                   {messages.length === 0 && <EmptyConversation role={own} />}
