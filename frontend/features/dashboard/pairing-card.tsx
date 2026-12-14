@@ -23,8 +23,7 @@ const tabs: { value: Tab; label: string }[] = [
 
 const POLL_INTERVAL_MS = 2000;
 
-export function PairingCard({ onPreview, onPaired }: {
-  onPreview: () => void;
+export function PairingCard({ onPaired }: {
   onPaired: (conversation: Conversation) => void;
 }) {
   const [tab, setTab] = useState<Tab>("code");
@@ -71,6 +70,16 @@ export function PairingCard({ onPreview, onPaired }: {
     try {
       accept(await action());
     } catch (cause) {
+      // The server already has an open session for this account (e.g. started in another tab): reopen it.
+      if (cause instanceof ConversationError && cause.status === 409) {
+        try {
+          accept(await getCurrentConversation());
+          setError("Akun ini sudah punya sesi berjalan, sesi itu dibuka kembali. Akun yang sama di dua tab browser dianggap satu pengguna.");
+          return;
+        } catch {
+          // No session to resume after all: show the original message.
+        }
+      }
       fail(cause);
     } finally {
       setBusy(false);
@@ -193,9 +202,6 @@ export function PairingCard({ onPreview, onPaired }: {
             {error && <Text c="red.8" size="sm" role="alert">{error}</Text>}
           </Stack>
         )}
-        <Center>
-          <Button type="button" variant="subtle" color="gray" size="xs" onClick={onPreview}>Coba tampilan percakapan tanpa lawan bicara (pratinjau)</Button>
-        </Center>
       </Stack>
     </Paper>
   );

@@ -64,9 +64,6 @@ export function MessageBubble({ message, onRetry, onPlay }: { message: ChatMessa
       <Stack gap={6}>
         <Group justify="space-between" gap="xs" wrap="wrap">
           <Text size="xs" fw={600} c={failed ? "dark.7" : "white"}>{sender}</Text>
-          <Badge color={failed ? "red" : "white"} variant={failed ? "light" : "outline"} size="xs">
-            {source === "sign" ? "Isyarat" : "Suara atau teks"}
-          </Badge>
         </Group>
         <Text size="md" fw={500} c={failed ? "dark.8" : "white"}>{text}</Text>
         <Group justify="space-between" gap="xs">
@@ -107,7 +104,7 @@ export function EmptyConversation({ role }: { role: MessageSource }) {
         </ThemeIcon>
         <Title order={3} size="h4" c="evergreen.8">Belum ada percakapan</Title>
         <Text c="dimmed" size="sm" ta="center">
-          {role === "sign" ? "Tulis draf di bawah. Hasil deteksi huruf tampil di panel kamera." : "Ketik pesan di bawah untuk mencoba tampilan percakapan."}
+          {role === "sign" ? "Tulis draf di bawah. Kata yang dikenali kamera masuk ke draf." : "Ketik atau ucapkan pesan di bawah untuk memulai."}
         </Text>
       </Stack>
     </Paper>

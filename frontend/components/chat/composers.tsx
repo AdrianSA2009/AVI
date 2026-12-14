@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Mic, MicOff } from "lucide-react";
-import { ActionIcon, Alert, Button, Group, Paper, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Alert, Button, Group, Paper, Stack, TextInput } from "@mantine/core";
 
 type ComposerProps = { onSend: (text: string) => void; disabled?: boolean };
 type SignComposerProps = ComposerProps & { draft: string; onDraftChange: (value: string) => void };
@@ -65,14 +65,12 @@ export function SignComposer({ onSend, disabled = false, draft, onDraftChange }:
 }
 
 export function VoiceComposer({ onSend, disabled = false }: ComposerProps) {
-  const [chosenMode, setMode] = useState<"voice" | "text">("voice");
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const [speechError, setSpeechError] = useState("");
   const recognizerRef = useRef<Recognizer | null>(null);
   // Server render and first client render assume support; the real answer is read after hydration.
   const supported = useSyncExternalStore(() => () => undefined, () => speechRecognizer() !== undefined, () => true);
-  const mode = supported ? chosenMode : "text";
 
   useEffect(() => () => recognizerRef.current?.stop(), []);
 
@@ -117,31 +115,8 @@ export function VoiceComposer({ onSend, disabled = false }: ComposerProps) {
   };
 
   return (
-    <Paper component="form" className="chat-composer is-voice" aria-label="Kirim pesan suara atau teks" onSubmit={submit} p="md" radius="lg" withBorder>
+    <Paper component="form" className="chat-composer is-voice" aria-label="Kirim pesan" onSubmit={submit} p="md" radius="lg" withBorder>
       <Stack gap="sm">
-        <Group justify="space-between" align="center" gap="sm" wrap="wrap">
-          <Text size="sm" fw={600}>Cara mengirim</Text>
-          <SegmentedControl
-            aria-label="Mode input"
-            value={mode}
-            onChange={(value) => setMode(value as "voice" | "text")}
-            data={[
-              { value: "voice", label: "Suara", disabled: !supported },
-              { value: "text", label: "Teks" },
-            ]}
-            size="md"
-          />
-        </Group>
-        {!supported && (
-          <Alert color="orange" variant="light" title="Input suara tidak tersedia di browser ini">
-            Gunakan Chrome atau Edge untuk input suara, atau ketik pesan.
-          </Alert>
-        )}
-        {mode === "voice" && supported && (
-          <Alert color="blue" variant="light" title="Suara diubah menjadi teks oleh browser">
-            Di Chrome, audio dikirim ke layanan pengenalan suara Google. Hasilnya masuk ke kolom di bawah dan bisa diedit sebelum dikirim.
-          </Alert>
-        )}
         {speechError && <Alert color="red" variant="light" role="alert">{speechError}</Alert>}
         <Group className="chat-composer-fields" align="flex-end" gap="sm" wrap="wrap">
           <TextInput
@@ -149,12 +124,12 @@ export function VoiceComposer({ onSend, disabled = false }: ComposerProps) {
             label={listening ? "Mendengarkan…" : "Pesan"}
             value={text}
             maxLength={200}
-            placeholder={mode === "voice" ? "Tekan mikrofon lalu bicara" : "Ketik pesan"}
+            placeholder={supported ? "Ketik pesan atau tekan mikrofon lalu bicara" : "Ketik pesan"}
             onChange={(event) => setText(event.currentTarget.value)}
             style={{ flex: 1 }}
             size="md"
           />
-          {mode === "voice" && supported && (
+          {supported && (
             <ActionIcon
               size={42}
               variant={listening ? "filled" : "default"}

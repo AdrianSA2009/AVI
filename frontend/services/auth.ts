@@ -10,9 +10,26 @@ export const homeByRole: Record<UserRole, string> = {
 };
 
 export class AuthError extends Error {
-  constructor(message: string, readonly status?: number) {
+  constructor(message: string, readonly status?: number, readonly fieldErrors: Record<string, string> = {}) {
     super(message);
   }
+}
+
+const fieldRules: Record<string, string> = {
+  name: "Nama wajib diisi dan maksimal 100 karakter.",
+  email: "Format email tidak valid (contoh: nama@email.com, maksimal 254 karakter).",
+  password: "Kata sandi harus 8 sampai 128 karakter.",
+  role: "Pilih peran: pengguna isyarat atau pengguna umum.",
+};
+
+function validationErrors(detail: unknown): Record<string, string> {
+  if (!Array.isArray(detail)) return {};
+  const errors: Record<string, string> = {};
+  for (const item of detail as { loc?: unknown[] }[]) {
+    const field = String(item?.loc?.[item.loc.length - 1] ?? "");
+    if (fieldRules[field]) errors[field] = fieldRules[field];
+  }
+  return errors;
 }
 
 async function request(path: string, body?: object, method = body ? "POST" : "GET"): Promise<Response> {
@@ -30,7 +47,9 @@ async function request(path: string, body?: object, method = body ? "POST" : "GE
   if (!response.ok) {
     const data: { detail?: unknown } = await response.json().catch(() => ({}));
     // Validation errors (422) come back as a list, other errors as a message.
-    throw new AuthError(typeof data.detail === "string" ? data.detail : "Periksa kembali isian Anda.", response.status);
+    if (typeof data.detail === "string") throw new AuthError(data.detail, response.status);
+    const fieldErrors = validationErrors(data.detail);
+    throw new AuthError(Object.keys(fieldErrors).length ? "Periksa kembali isian Anda." : "Permintaan ditolak. Coba lagi.", response.status, fieldErrors);
   }
   return response;
 }
