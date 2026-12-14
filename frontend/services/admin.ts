@@ -19,7 +19,7 @@ export async function getAdminStats(): Promise<AdminStats> {
 }
 
 export type LogStatus = "ok" | "unrecognized" | "failed";
-export type LogKind = "recognition" | "auth";
+export type LogKind = "recognition" | "auth" | "admin";
 export type LogEntry = {
   id: number;
   created_at: string;

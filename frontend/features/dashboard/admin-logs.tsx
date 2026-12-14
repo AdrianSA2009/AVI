@@ -23,6 +23,14 @@ const events: Record<string, string> = {
   login_ok: "Masuk",
   login_failed: "Gagal masuk",
   register: "Daftar akun",
+  submission_approved: "Kiriman disetujui",
+  submission_rejected: "Kiriman ditolak",
+  gesture_created: "Gestur ditambah",
+  gesture_updated: "Gestur diubah",
+  gesture_deleted: "Gestur dihapus",
+  sample_added: "Sampel ditambah",
+  sample_deleted: "Sampel dihapus",
+  library_exported: "Pustaka diekspor",
 };
 const statusLabels: Record<LogStatus, { label: string; color: string }> = {
   ok: { label: "Berhasil", color: "evergreen" },
@@ -133,7 +141,7 @@ export function AdminLogsPage() {
         <Paper className="admin-log-filters" component="section" aria-label="Filter log" p="md" radius="lg" withBorder>
           <Group align="flex-end" gap="sm" wrap="wrap">
             <Select aria-label="Rentang waktu" data={[{ value: "1", label: "24 jam terakhir" }, { value: "7", label: "7 hari terakhir" }, { value: "30", label: "30 hari terakhir" }]} value={days} onChange={(value) => { setDays(value ?? "7"); setPage(1); }} allowDeselect={false} />
-            <Select aria-label="Jenis" placeholder="Semua jenis" clearable data={[{ value: "recognition", label: "Pengenalan kamera" }, { value: "auth", label: "Login dan daftar" }]} value={kind} onChange={changeFilter(setKind)} />
+            <Select aria-label="Jenis" placeholder="Semua jenis" clearable data={[{ value: "recognition", label: "Pengenalan kamera" }, { value: "auth", label: "Login dan daftar" }, { value: "admin", label: "Aksi admin" }]} value={kind} onChange={changeFilter(setKind)} />
             <Select aria-label="Status" placeholder="Semua status" clearable data={[{ value: "ok", label: "Berhasil" }, { value: "unrecognized", label: "Tidak dikenali" }, { value: "failed", label: "Gagal" }]} value={status} onChange={changeFilter(setStatus)} />
             <Button className="admin-export-button" type="button" color="evergreen" variant="outline" leftSection={<Download size={16} aria-hidden="true" />} loading={exporting} onClick={exportCsv}>
               Ekspor CSV
@@ -160,7 +168,7 @@ export function AdminLogsPage() {
                     <Table.Td>{formatTime(item.created_at)}</Table.Td>
                     <Table.Td>{item.user ?? "-"}</Table.Td>
                     <Table.Td>
-                      <Badge color={item.kind === "recognition" ? "evergreen" : "gray"} variant="light">{events[item.event] ?? item.event}</Badge>
+                      <Badge color={item.kind === "recognition" ? "evergreen" : item.kind === "admin" ? "brick" : "gray"} variant="light">{events[item.event] ?? item.event}</Badge>
                     </Table.Td>
                     <Table.Td>{item.label ?? "-"}</Table.Td>
                     <Table.Td>{metric(item.confidence)}</Table.Td>

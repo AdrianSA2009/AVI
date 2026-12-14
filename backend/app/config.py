@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     backend_cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     history_retention_days: int = 30
+    upload_dir: str = "uploads"  # compose mounts a volume at /data/uploads
     cookie_secure: bool = False  # set true when the app is served over HTTPS
 
     @property

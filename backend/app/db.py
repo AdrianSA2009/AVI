@@ -4,7 +4,7 @@ from datetime import datetime
 from functools import lru_cache
 
 from fastapi import HTTPException
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, func
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, UniqueConstraint, func
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -74,7 +74,7 @@ class ActivityLog(Base):
 
     __tablename__ = "activity_logs"
     __table_args__ = (
-        CheckConstraint("kind IN ('recognition', 'auth')", name="activity_logs_kind_check"),
+        CheckConstraint("kind IN ('recognition', 'auth', 'admin')", name="activity_logs_kind_check"),
         CheckConstraint("status IN ('ok', 'unrecognized', 'failed')", name="activity_logs_status_check"),
         Index("ix_activity_logs_created_at", "created_at"),
         Index("ix_activity_logs_kind_created_at", "kind", "created_at"),
@@ -89,6 +89,59 @@ class ActivityLog(Base):
     confidence: Mapped[float | None] = mapped_column(Float, default=None)
     latency_ms: Mapped[int | None] = mapped_column(Integer, default=None)
     status: Mapped[str] = mapped_column(String(12))
+
+
+class Gesture(Base):
+    """An entry of the gesture library, e.g. the letter A or the word "terima kasih"."""
+
+    __tablename__ = "gestures"
+    __table_args__ = (
+        CheckConstraint("category IN ('huruf', 'kata', 'imbuhan')", name="gestures_category_check"),
+        UniqueConstraint("label", "category", name="gestures_label_category_key"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    label: Mapped[str] = mapped_column(String(100))
+    category: Mapped[str] = mapped_column(String(10))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GestureSubmission(Base):
+    __tablename__ = "gesture_submissions"
+    __table_args__ = (
+        CheckConstraint("category IN ('huruf', 'kata', 'imbuhan')", name="gesture_submissions_category_check"),
+        CheckConstraint("status IN ('pending', 'approved', 'rejected')", name="gesture_submissions_status_check"),
+        Index("ix_gesture_submissions_status_id", "status", "id"),
+        Index("ix_gesture_submissions_user_id", "user_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), default=None)
+    meaning: Mapped[str] = mapped_column(String(100))
+    category: Mapped[str] = mapped_column(String(10))
+    note: Mapped[str] = mapped_column(String(500), default="", server_default="")
+    file_name: Mapped[str] = mapped_column(String(64))
+    content_type: Mapped[str] = mapped_column(String(20))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="pending", server_default="pending")
+    reject_reason: Mapped[str | None] = mapped_column(String(500), default=None)
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), default=None)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GestureSample(Base):
+    __tablename__ = "gesture_samples"
+    __table_args__ = (Index("ix_gesture_samples_gesture_id", "gesture_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    gesture_id: Mapped[int] = mapped_column(ForeignKey("gestures.id", ondelete="CASCADE"))
+    submission_id: Mapped[int | None] = mapped_column(ForeignKey("gesture_submissions.id", ondelete="SET NULL"), default=None)
+    file_name: Mapped[str] = mapped_column(String(64))
+    content_type: Mapped[str] = mapped_column(String(20))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 @lru_cache(maxsize=1)

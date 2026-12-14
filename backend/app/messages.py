@@ -10,10 +10,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSock
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import security
+from app import gesture_files, security
 from app.auth import COOKIE_NAME, require_role
 from app.config import get_settings
-from app.db import ActivityLog, Conversation, ConversationMember, Message, User, get_session, session_scope
+from app.db import ActivityLog, Conversation, ConversationMember, GestureSubmission, Message, User, get_session, session_scope
 from app.realtime import manager
 
 logger = logging.getLogger(__name__)
@@ -175,7 +175,7 @@ async def conversation_socket(websocket: WebSocket, conversation_id: int) -> Non
 
 
 async def purge_old_history(now: datetime | None = None) -> dict[str, int]:
-    """Delete messages and activity logs past the retention period, then old finished or never-joined conversations."""
+    """Delete messages, activity logs and rejected gesture submissions past the retention period, then old finished or never-joined conversations."""
     cutoff = (now or datetime.now(UTC)) - timedelta(days=get_settings().history_retention_days)
     async with session_scope() as session:
         messages = await session.execute(delete(Message).where(Message.created_at < cutoff))
@@ -188,8 +188,24 @@ async def purge_old_history(now: datetime | None = None) -> dict[str, int]:
         stale = stale.where(Conversation.id.not_in(has_messages))
         await session.execute(delete(ConversationMember).where(ConversationMember.conversation_id.in_(stale)))
         conversations = await session.execute(delete(Conversation).where(Conversation.id.in_(stale)))
+        rejected = list(
+            await session.execute(
+                select(GestureSubmission.id, GestureSubmission.file_name).where(
+                    GestureSubmission.status == "rejected", GestureSubmission.reviewed_at < cutoff
+                )
+            )
+        )
+        if rejected:
+            await session.execute(delete(GestureSubmission).where(GestureSubmission.id.in_([row.id for row in rejected])))
         await session.commit()
-    return {"messages": messages.rowcount or 0, "conversations": conversations.rowcount or 0, "logs": logs.rowcount or 0}
+    for row in rejected:  # files go after the commit: a leftover file is harmless, a missing one is not
+        gesture_files.delete("submissions", row.file_name)
+    return {
+        "messages": messages.rowcount or 0,
+        "conversations": conversations.rowcount or 0,
+        "logs": logs.rowcount or 0,
+        "submissions": len(rejected),
+    }
 
 
 async def retention_loop() -> None:

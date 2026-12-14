@@ -69,7 +69,7 @@ async def stats(session: Session) -> dict:
 
 # --- Activity log --------------------------------------------------------------------------------
 
-Kind = Literal["recognition", "auth"]
+Kind = Literal["recognition", "auth", "admin"]
 Status = Literal["ok", "unrecognized", "failed"]
 EXPORT_LIMIT = 10_000
 
