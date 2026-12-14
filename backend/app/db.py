@@ -4,7 +4,7 @@ from datetime import datetime
 from functools import lru_cache
 
 from fastapi import HTTPException
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, String, func
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, func
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -67,6 +67,28 @@ class Message(Base):
     source: Mapped[str] = mapped_column(String(5))
     text: Mapped[str] = mapped_column(String(500))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ActivityLog(Base):
+    """What the system did, never the camera image itself. Purged after the retention period."""
+
+    __tablename__ = "activity_logs"
+    __table_args__ = (
+        CheckConstraint("kind IN ('recognition', 'auth')", name="activity_logs_kind_check"),
+        CheckConstraint("status IN ('ok', 'unrecognized', 'failed')", name="activity_logs_status_check"),
+        Index("ix_activity_logs_created_at", "created_at"),
+        Index("ix_activity_logs_kind_created_at", "kind", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    kind: Mapped[str] = mapped_column(String(12))
+    event: Mapped[str] = mapped_column(String(20))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), default=None)
+    label: Mapped[str | None] = mapped_column(String(100), default=None)
+    confidence: Mapped[float | None] = mapped_column(Float, default=None)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, default=None)
+    status: Mapped[str] = mapped_column(String(12))
 
 
 @lru_cache(maxsize=1)

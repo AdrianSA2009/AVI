@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from app.auth import require_role
+from app.activity import log_event, recognition_status
 from app.db import User
 from app.inference import classify_frame, load_model, load_word_model, predict_frame
 
@@ -41,9 +42,20 @@ async def word_model_info() -> dict[str, object]:
 
 
 @router.post("/predict-word", tags=["inference"])
-async def predict_word(image: Annotated[UploadFile, File()]) -> dict[str, list[dict[str, str | float]]]:
+async def predict_word(
+    image: Annotated[UploadFile, File()], user: Annotated[User, Depends(inference_user)]
+) -> dict[str, list[dict[str, str | float]]]:
     contents = await read_image(image)
-    return {"predictions": classify_frame(contents)}
+    started = time.perf_counter()
+    predictions = classify_frame(contents)
+    await log_recognition("predict_word", user, predictions, started)
+    return {"predictions": predictions}
+
+
+async def log_recognition(event: str, user: User, predictions: list[dict], started: float) -> None:
+    label, confidence, status = recognition_status(predictions)
+    latency_ms = round((time.perf_counter() - started) * 1000)
+    await log_event("recognition", event, status, user_id=user.id, label=label, confidence=confidence, latency_ms=latency_ms)
 
 
 async def read_image(image: UploadFile) -> bytes:
@@ -56,5 +68,11 @@ async def read_image(image: UploadFile) -> bytes:
 
 
 @router.post("/predict", tags=["inference"])
-async def predict(image: Annotated[UploadFile, File()]) -> dict[str, list[dict[str, str | float | list[float]]]]:
-    return {"predictions": predict_frame(await read_image(image))}
+async def predict(
+    image: Annotated[UploadFile, File()], user: Annotated[User, Depends(inference_user)]
+) -> dict[str, list[dict[str, str | float | list[float]]]]:
+    contents = await read_image(image)
+    started = time.perf_counter()
+    predictions = predict_frame(contents)
+    await log_recognition("predict", user, predictions, started)
+    return {"predictions": predictions}

@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import security
 from app.auth import COOKIE_NAME, require_role
 from app.config import get_settings
-from app.db import Conversation, ConversationMember, Message, User, get_session, session_scope
+from app.db import ActivityLog, Conversation, ConversationMember, Message, User, get_session, session_scope
 from app.realtime import manager
 
 logger = logging.getLogger(__name__)
@@ -175,10 +175,11 @@ async def conversation_socket(websocket: WebSocket, conversation_id: int) -> Non
 
 
 async def purge_old_history(now: datetime | None = None) -> dict[str, int]:
-    """Delete messages past the retention period, then old finished or never-joined conversations."""
+    """Delete messages and activity logs past the retention period, then old finished or never-joined conversations."""
     cutoff = (now or datetime.now(UTC)) - timedelta(days=get_settings().history_retention_days)
     async with session_scope() as session:
         messages = await session.execute(delete(Message).where(Message.created_at < cutoff))
+        logs = await session.execute(delete(ActivityLog).where(ActivityLog.created_at < cutoff))
         stale = select(Conversation.id).where(
             Conversation.status.in_(("waiting", "ended")),
             func.coalesce(Conversation.ended_at, Conversation.created_at) < cutoff,
@@ -188,7 +189,7 @@ async def purge_old_history(now: datetime | None = None) -> dict[str, int]:
         await session.execute(delete(ConversationMember).where(ConversationMember.conversation_id.in_(stale)))
         conversations = await session.execute(delete(Conversation).where(Conversation.id.in_(stale)))
         await session.commit()
-    return {"messages": messages.rowcount or 0, "conversations": conversations.rowcount or 0}
+    return {"messages": messages.rowcount or 0, "conversations": conversations.rowcount or 0, "logs": logs.rowcount or 0}
 
 
 async def retention_loop() -> None:

@@ -25,7 +25,7 @@ import {
   ThemeIcon,
   Title,
 } from "@mantine/core";
-import { Camera, Download, Hand, Search, Upload } from "lucide-react";
+import { Camera, Hand, Search, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { ConversationScreen } from "@/features/dashboard/conversation-screen";
 import { getAdminStats, type AdminStats } from "@/services/admin";
@@ -65,15 +65,6 @@ const libraryItems = [
   { letter: "C", samples: 40 }, { letter: "D", samples: 35 },
   { letter: "E", samples: 42 }, { letter: "F", samples: 38 },
   { letter: "G", samples: 40 }, { letter: "H", samples: 35 },
-];
-
-const activityRows = [
-  { time: "10.42", user: "Nama A", direction: "Isyarat ke teks", input: "gestur", result: "“B”", confidence: "0,94", latency: "380 ms", status: "Berhasil" },
-  { time: "10.41", user: "Nama B", direction: "Suara ke isyarat", input: "suara", result: "“siang”", confidence: "0,88", latency: "510 ms", status: "Berhasil" },
-  { time: "10.39", user: "Nama A", direction: "Isyarat ke teks", input: "gestur", result: "-", confidence: "0,31", latency: "350 ms", status: "Tidak dikenali" },
-  { time: "10.36", user: "Nama C", direction: "Suara ke isyarat", input: "teks", result: "“tolong”", confidence: "0,90", latency: "470 ms", status: "Berhasil" },
-  { time: "10.34", user: "Nama B", direction: "Suara ke isyarat", input: "suara", result: "“selamat pagi”", confidence: "0,92", latency: "450 ms", status: "Berhasil" },
-  { time: "10.31", user: "Nama A", direction: "Isyarat ke teks", input: "gestur", result: "“A”", confidence: "0,97", latency: "360 ms", status: "Berhasil" },
 ];
 
 function AdminTitle({ title, control }: { title: string; control?: ReactNode }) {
@@ -497,78 +488,4 @@ export function AdminLibraryPage() {
   );
 }
 
-export function AdminLogsPage() {
-  return (
-    <AppShell role="admin" active="/dashboard/admin/logs">
-      <Stack className="admin-page admin-logs-page" gap="lg">
-        <AdminTitle title="Log translasi" />
-        <SimpleGrid className="admin-metrics" cols={{ base: 2, sm: 4 }} spacing="sm">
-          {[
-            { label: "FPS rata-rata", value: "18" },
-            { label: "Latensi rata-rata", value: "420 ms" },
-            { label: "Akurasi deteksi", value: "91%" },
-            { label: "Galat WebSocket", value: "0,8%" },
-          ].map((metric) => (
-            <Paper className="log-metric" key={metric.label} p="md" radius="md" withBorder>
-              <Text c="dimmed" size="sm">{metric.label}</Text>
-              <Title order={2} size="h3" c="evergreen.8">{metric.value}</Title>
-            </Paper>
-          ))}
-        </SimpleGrid>
-        <Paper className="admin-log-filters" component="section" aria-label="Filter log translasi" p="md" radius="lg" withBorder>
-          <Group align="flex-end" gap="sm" wrap="wrap">
-            <Select aria-label="Tanggal" placeholder="Tanggal" data={[{ value: "7", label: "7 hari terakhir" }]} disabled />
-            <Select aria-label="Arah" placeholder="Arah" data={[{ value: "sign", label: "Isyarat ke teks" }, { value: "voice", label: "Suara ke isyarat" }]} disabled />
-            <Select aria-label="Status" placeholder="Status" data={[{ value: "success", label: "Berhasil" }, { value: "error", label: "Tidak dikenali" }]} disabled />
-            <Button className="admin-export-button" type="button" color="evergreen" variant="outline" leftSection={<Download size={16} aria-hidden="true" />} disabled>
-              Ekspor CSV
-            </Button>
-          </Group>
-        </Paper>
-        <Paper className="admin-log-table" p={0} radius="lg" withBorder>
-          <Table.ScrollContainer minWidth={940}>
-            <Table className="admin-data-table" aria-label="Log translasi contoh" highlightOnHover verticalSpacing="sm">
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Waktu</Table.Th>
-                  <Table.Th>Pengguna</Table.Th>
-                  <Table.Th>Arah</Table.Th>
-                  <Table.Th>Masukan</Table.Th>
-                  <Table.Th>Hasil</Table.Th>
-                  <Table.Th>Keyakinan</Table.Th>
-                  <Table.Th>Latensi</Table.Th>
-                  <Table.Th>Status</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {activityRows.map((item) => (
-                  <Table.Tr key={`${item.time}-${item.user}`}>
-                    <Table.Td>{item.time}</Table.Td>
-                    <Table.Td>{item.user}</Table.Td>
-                    <Table.Td>
-                      <Badge color={item.direction.startsWith("Isyarat") ? "evergreen" : "brick"} variant="light">
-                        {item.direction}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td>{item.input}</Table.Td>
-                    <Table.Td>{item.result}</Table.Td>
-                    <Table.Td>{item.confidence}</Table.Td>
-                    <Table.Td>{item.latency}</Table.Td>
-                    <Table.Td>
-                      <Badge color={item.status === "Berhasil" ? "evergreen" : "brick"} variant="light">
-                        {item.status}
-                      </Badge>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-        </Paper>
-        <Group justify="center">
-          <Pagination total={2} value={1} disabled color="evergreen" />
-        </Group>
-      </Stack>
-    </AppShell>
-  );
-}
+export { AdminLogsPage } from "@/features/dashboard/admin-logs";

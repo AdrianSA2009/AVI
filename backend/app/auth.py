@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import security
+from app.activity import log_event
 from app.config import get_settings
 from app.db import User, get_session
 
@@ -93,6 +94,7 @@ async def register(data: RegisterInput, response: Response, session: Session) ->
         await session.commit()
     except IntegrityError as exc:
         raise HTTPException(status_code=409, detail="Email sudah terdaftar") from exc
+    await log_event("auth", "register", "ok", user_id=user.id)
     return start_session(response, user)
 
 
@@ -104,8 +106,11 @@ async def login(data: LoginInput, request: Request, response: Response, session:
     password_ok = security.verify_password(data.password, user.password_hash if user else security.DUMMY_HASH)
     if user is None or not password_ok:
         security.record_login_failure(key)
+        # Only an existing account is linked; a mistyped email is not stored.
+        await log_event("auth", "login_failed", "failed", user_id=user.id if user else None)
         raise HTTPException(status_code=401, detail="Email atau kata sandi salah")
     security.clear_login_failures(key)
+    await log_event("auth", "login_ok", "ok", user_id=user.id)
     return start_session(response, user)
 
 
