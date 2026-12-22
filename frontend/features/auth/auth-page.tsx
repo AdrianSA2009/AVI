@@ -106,7 +106,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               : "Isi data diri, lalu pilih peran Anda."}
           </Text>
 
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" method="post" onSubmit={handleSubmit}>
             {!isLogin && (
               <>
                 <div className="auth-field">

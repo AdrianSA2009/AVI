@@ -152,7 +152,7 @@ export function SignGestureSubmission() {
       <Stack className="dashboard-page sign-upload-page" gap="lg">
         <Grid className="sign-upload-grid" gap="lg" align="start">
           <Grid.Col span={{ base: 12, lg: 8 }}>
-            <Stack className="sign-upload-main" component="form" aria-labelledby="upload-title" gap="md" onSubmit={submit}>
+            <Stack className="sign-upload-main" component="form" method="post" aria-labelledby="upload-title" gap="md" onSubmit={submit}>
               <Title order={1} size="h2" id="upload-title">Kirim gestur baru</Title>
               <Text className="upload-intro" size="md">Lampirkan foto gestur yang belum dikenali. Admin akan memeriksanya sebelum masuk ke pustaka.</Text>
               <Alert color="blue" variant="light" title="Tentang pustaka">

@@ -45,7 +45,7 @@ export function SignComposer({ onSend, disabled = false, draft, onDraftChange }:
     setDraft("");
   };
   return (
-    <Paper component="form" className="chat-composer" aria-label="Kirim draf pesan" onSubmit={submit} p="md" radius="lg" withBorder>
+    <Paper component="form" method="post" className="chat-composer" aria-label="Kirim draf pesan" onSubmit={submit} p="md" radius="lg" withBorder>
       <Group className="chat-composer-fields" align="flex-end" gap="sm" wrap="wrap">
         <TextInput
           id="sign-draft"
@@ -115,7 +115,7 @@ export function VoiceComposer({ onSend, disabled = false }: ComposerProps) {
   };
 
   return (
-    <Paper component="form" className="chat-composer is-voice" aria-label="Kirim pesan" onSubmit={submit} p="md" radius="lg" withBorder>
+    <Paper component="form" method="post" className="chat-composer is-voice" aria-label="Kirim pesan" onSubmit={submit} p="md" radius="lg" withBorder>
       <Stack gap="sm">
         {speechError && <Alert color="red" variant="light" role="alert">{speechError}</Alert>}
         <Group className="chat-composer-fields" align="flex-end" gap="sm" wrap="wrap">

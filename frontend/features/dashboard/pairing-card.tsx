@@ -163,7 +163,7 @@ export function PairingCard({ onPaired }: {
             ) : (
               <Button type="button" fullWidth size="md" loading={busy} onClick={() => run(createConversation)}>Buat kode sesi</Button>
             )}
-            <form className="pairing-form" onSubmit={(event) => { event.preventDefault(); run(() => joinConversation(code)); }}>
+            <form className="pairing-form" method="post" onSubmit={(event) => { event.preventDefault(); run(() => joinConversation(code)); }}>
               <Stack gap="sm">
                 <TextInput
                   id="pairing-code-input"

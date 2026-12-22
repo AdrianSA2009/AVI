@@ -221,7 +221,7 @@ export function AdminLibraryPage() {
       </Stack>
 
       <Modal opened={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "Tambah gestur" : "Ubah gestur"}>
-        <Stack component="form" gap="md" onSubmit={save}>
+        <Stack component="form" method="post" gap="md" onSubmit={save}>
           <TextInput label="Label" placeholder="Contoh: A" value={label} onChange={(event) => setLabel(event.currentTarget.value)} maxLength={100} required data-autofocus />
           <Select label="Kategori" data={categoryOptions} value={editCategory} onChange={(value) => setEditCategory(value as GestureCategory | null)} allowDeselect={false} />
           <Group justify="flex-end">
