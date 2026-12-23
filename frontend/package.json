@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "node scripts/copy-mediapipe-assets.mjs"
+    "postinstall": "node scripts/copy-mediapipe-assets.mjs",
+    "test": "node --test --experimental-strip-types \"tests/*.test.mjs\""
   },
   "dependencies": {
     "@mantine/core": "^9.9.0",

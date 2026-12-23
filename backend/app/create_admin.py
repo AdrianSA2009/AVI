@@ -12,14 +12,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import RegisterInput
-from app.db import User, create_tables, get_engine
+from app.db import User, get_engine
+from app.migrations import upgrade_database
 from app.security import hash_password
 
 
 async def create_admin(name: str, email: str, password: str) -> None:
     # Reuse the registration rules; the role given here is replaced with admin below.
     data = RegisterInput(name=name, email=email, password=password, role="general")
-    await create_tables()
+    await upgrade_database()
     try:
         async with AsyncSession(get_engine()) as session:
             session.add(

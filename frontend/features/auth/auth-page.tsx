@@ -5,7 +5,7 @@ import { Alert, Button, Group, Paper, PasswordInput, Radio, Stack, Text, TextInp
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, Hand, MessageCircle } from "lucide-react";
-import { homeByRole, login, register } from "@/services/auth";
+import { AuthError, homeByRole, login, register } from "@/services/auth";
 
 type AuthPageProps = {
   mode: "login" | "register";
@@ -16,6 +16,9 @@ export function AuthPage({ mode }: AuthPageProps) {
   const router = useRouter();
   const [formMessage, setFormMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [role, setRole] = useState("sign"); // Radio.Card is a button, so FormData never contains the role
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const clearError = (name: string) => setErrors((current) => (current[name] ? { ...current, [name]: "" } : current));
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,20 +27,24 @@ export function AuthPage({ mode }: AuthPageProps) {
     const formData = new FormData(form);
     const field = (name: string) => String(formData.get(name) ?? "");
     if (!isLogin && field("password") !== field("confirmPassword")) {
-      setFormMessage("Kata sandi tidak sama.");
+      setErrors({ confirmPassword: "Kata sandi tidak sama." });
+      setFormMessage("");
       return;
     }
     setFormMessage("");
+    setErrors({});
     setIsSending(true);
     try {
       const credentials = { email: field("email"), password: field("password") };
       const user = isLogin
         ? await login(credentials)
-        : await register({ ...credentials, name: field("name"), role: field("role") });
+        : await register({ ...credentials, name: field("name"), role });
       form.reset(); // Next.js keeps hidden pages alive, so do not leave the password behind.
+      setRole("sign");
       router.push(homeByRole[user.role]);
     } catch (error) {
-      setFormMessage(error instanceof Error ? error.message : "Permintaan gagal. Coba lagi.");
+      if (error instanceof AuthError && Object.keys(error.fieldErrors).length) setErrors(error.fieldErrors);
+      else setFormMessage(error instanceof Error ? error.message : "Permintaan gagal. Coba lagi.");
     } finally {
       setIsSending(false);
     }
@@ -99,27 +106,27 @@ export function AuthPage({ mode }: AuthPageProps) {
               : "Isi data diri, lalu pilih peran Anda."}
           </Text>
 
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" method="post" onSubmit={handleSubmit}>
             {!isLogin && (
               <>
                 <div className="auth-field">
-                  <TextInput label="Nama lengkap" id="full-name" name="name" autoComplete="name" placeholder="Nama sesuai identitas" required withAsterisk={false} size="md" />
+                  <TextInput label="Nama lengkap" id="full-name" name="name" error={errors.name} onChange={() => clearError("name")} autoComplete="name" placeholder="Nama sesuai identitas" required withAsterisk={false} size="md" />
                 </div>
               </>
             )}
             <div className="auth-field">
-              <TextInput label="Email" id="email" name="email" type="email" autoComplete="email" placeholder="nama@email.com" required withAsterisk={false} size="md" />
+              <TextInput label="Email" id="email" name="email" error={errors.email} onChange={() => clearError("email")} type="email" autoComplete="email" placeholder="nama@email.com" required withAsterisk={false} size="md" />
             </div>
             <div className="auth-field">
-              <PasswordInput label="Kata sandi" id="password" name="password" autoComplete={isLogin ? "current-password" : "new-password"} placeholder="Masukkan kata sandi" minLength={8} required withAsterisk={false} size="md" />
+              <PasswordInput label="Kata sandi" id="password" name="password" error={errors.password} onChange={() => clearError("password")} autoComplete={isLogin ? "current-password" : "new-password"} placeholder="Masukkan kata sandi" minLength={8} required withAsterisk={false} size="md" />
               <Text className="password-hint" size="sm">Minimal 8 karakter.</Text>
             </div>
             {!isLogin && (
               <>
                 <div className="auth-field">
-                  <PasswordInput label="Ulangi kata sandi" id="confirm-password" name="confirmPassword" autoComplete="new-password" placeholder="Ulangi kata sandi" minLength={8} required withAsterisk={false} size="md" />
+                  <PasswordInput label="Ulangi kata sandi" id="confirm-password" name="confirmPassword" error={errors.confirmPassword} onChange={() => clearError("confirmPassword")} autoComplete="new-password" placeholder="Ulangi kata sandi" minLength={8} required withAsterisk={false} size="md" />
                 </div>
-                <Radio.Group name="role" label="Saya mendaftar sebagai" defaultValue="sign" size="md">
+                <Radio.Group name="role" label="Saya mendaftar sebagai" error={errors.role} value={role} onChange={(value) => { setRole(value); clearError("role"); }} size="md">
                   <div className="auth-role-options">
                   <Radio.Card value="sign" className="auth-role-card" radius="md" p="md">
                     <Radio.Indicator />

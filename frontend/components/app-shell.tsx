@@ -36,7 +36,7 @@ const roleDetails: Record<DashboardRole, {
       { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard },
       { href: "/dashboard/admin/samples", label: "Verifikasi gestur", icon: BadgeCheck },
       { href: "/dashboard/admin/library", label: "Pustaka gestur", icon: BookOpen },
-      { href: "/dashboard/admin/logs", label: "Log translasi", icon: List },
+      { href: "/dashboard/admin/logs", label: "Log aktivitas", icon: List },
     ],
   },
 };

@@ -27,11 +27,15 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3000}
       SIBI_MODEL_PATH: /app/models/deploy.pt
+      SIBI_WORD_MODEL_PATH: /app/models/sibinet_words_best.pt
+      UPLOAD_DIR: /data/uploads
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
+      - uploads_data:/data/uploads
       - ./ml/runs/static26_deploy/deploy.pt:/app/models/deploy.pt:ro
+      - ./ml/runs/classify/sibinet_words/weights/best.pt:/app/models/sibinet_words_best.pt:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -53,5 +57,6 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:
   frontend_node_modules:
   frontend_next:

@@ -9,6 +9,9 @@ import { AuthError, getCurrentUser, homeByRole, logout, type User, type UserRole
 
 const UserContext = createContext<User | null>(null);
 
+/** The signed-in user, or null outside a dashboard. */
+export const useCurrentUser = () => useContext(UserContext);
+
 // Hides a dashboard from visitors without the right role. The backend enforces access itself.
 export function AuthGuard({ role, fallback, children }: { role: UserRole; fallback: ReactNode; children: ReactNode }) {
   const router = useRouter();
